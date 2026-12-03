@@ -12,7 +12,7 @@ function start() {
   const NAMEN = { terrasse: 'Terrassendach', lamelle: 'Lamellendach', carport: 'Carport', winter: 'Wintergarten' };
   const DACH = { klar: 'Klarglas', matt: 'Mattglas', sonne: 'Sonnenschutzglas', steg: 'Stegplatten' };
   const FARBE = { 7016: ['Anthrazitgrau RAL 7016', 0x383e42], 9005: ['Tiefschwarz RAL 9005', 0x141516], 9016: ['Verkehrsweiß RAL 9016', 0xf1f0ea], 9006: ['Weißaluminium RAL 9006', 0xa1a1a0] };
-  const SEITE = { offen: 'offen', fest: 'Glas fest', schiebe: 'Glasschiebewand' };
+  const SEITE = { offen: 'offen', fest: 'Glas fest', schiebe: 'Glasschiebewand', markise: 'elektrische Senkrechtmarkise' };
 
   /* ---------- Reiter ---------- */
   const reiter = $$('[data-tab]'), tafeln = $$('[data-pane]'); let aktiv = 0;
@@ -143,7 +143,8 @@ function start() {
       const voll = z.art === 'winter';
       const li = voll && z.links === 'offen' ? 'fest' : z.links, re = voll && z.rechts === 'offen' ? 'fest' : z.rechts, fr = voll && z.front === 'offen' ? 'schiebe' : z.front;
       if (li !== 'offen') glaswand(.02, H, T - st, -B / 2 + .05, H / 2, T / 2, li === 'schiebe' ? 4 : 2, true);
-      if (re !== 'offen') glaswand(.02, H, T - st, B / 2 - .05, H / 2, T / 2, re === 'schiebe' ? 4 : 2, true);
+      if (re === 'markise') { kasten(.13, .13, T - st, M.rahmen, B / 2 - .06, H - .07, T / 2); kasten(.012, H * .78, T - st - .12, M.tuch, B / 2 - .06, H - .13 - H * .39, T / 2); kasten(.04, .04, T - st - .08, M.rahmen, B / 2 - .06, H - .13 - H * .78, T / 2); }
+      else if (re !== 'offen') glaswand(.02, H, T - st, B / 2 - .05, H / 2, T / 2, 2, true);
       if (fr !== 'offen') glaswand(B - st * 2, H, .02, 0, H / 2, T - st / 2, Math.max(3, Math.round(B / 1.1)), false);
       if (z.markise && z.aus > .02) { const len = (L - .3) * z.aus; const m = kasten(B - .25, .012, len, M.tuch, 0, 0, 0, true); m.rotation.x = a; m.position.set(0, Hb - .08 - Math.sin(a) * (len / 2 + .1), Math.cos(a) * (len / 2 + .1)); }
       if (z.heiz) kasten(.7, .09, .14, M.heiz, 0, Hb - .25, frei ? .2 : .1);
