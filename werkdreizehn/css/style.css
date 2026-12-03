@@ -389,3 +389,44 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 [data-kipp] img{-webkit-mask-image:repeating-linear-gradient(176deg,#000 0 var(--lo),transparent var(--lo) 7.7%);mask-image:repeating-linear-gradient(176deg,#000 0 var(--lo),transparent var(--lo) 7.7%);transition:--lo .7s var(--aus),transform 1s var(--aus)}
 @media(hover:hover){[data-kipp]:hover img{--lo:4.6%;transform:scale(1.08)}}
 [data-kipp]{background:var(--sun)}
+
+/* 3D-Konfigurator */
+.konf{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,460px);height:100vh;height:100svh;min-height:620px;background:var(--ink);color:var(--paper);padding-top:clamp(64px,5.4vw,84px)}
+.konf-buehne{position:relative;overflow:hidden;background:#bfdcf0;min-height:0}
+.konf-buehne canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;touch-action:none;cursor:grab}
+.konf-mass{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.konf-mass span{position:absolute;left:0;top:0;background:var(--sun);color:var(--ink);font-family:var(--d);font-weight:700;font-size:.95rem;padding:.15em .5em;white-space:nowrap}
+.konf-tipp{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(11,21,36,.78);color:var(--paper);font-size:.9rem;padding:.4em .9em;white-space:nowrap;transition:opacity .5s;pointer-events:none}
+.beruehrt .konf-tipp{opacity:0}
+.konf-kein{display:none;position:absolute;inset:0;place-content:center;padding:2em;color:var(--ink);text-align:center}
+.ohne-3d .konf-kein{display:grid}.ohne-3d canvas,.ohne-3d .konf-tipp,.ohne-3d .konf-werkzeug{display:none}
+.konf-werkzeug{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:flex-end;background:rgba(11,21,36,.84);padding:10px 14px;max-width:560px}
+.konf-werkzeug .schieber{margin:0;flex:1;max-width:none}
+.konf-werkzeug label svg{width:1.1em;height:1.1em;color:var(--sun);margin-right:.4em;vertical-align:-.15em;display:inline-block}
+.konf-mini{font-family:var(--d);font-weight:700;background:transparent;color:inherit;border:0;box-shadow:inset 0 0 0 2px currentColor;padding:.7em 1em;cursor:pointer}
+.konf-mini[aria-pressed=true]{background:var(--sun);color:var(--ink);box-shadow:none}
+.konf-mini:disabled{opacity:.35;cursor:default}
+.konf-tafel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;background:var(--navy)}
+.konf-reiter{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--ink)}
+.konf-reiter button{flex:none;font-family:var(--d);font-weight:700;font-size:.98rem;background:none;border:0;color:#9fb0c4;padding:1em .85em;cursor:pointer;box-shadow:inset 0 -3px 0 transparent}
+.konf-reiter button[aria-selected=true]{color:var(--paper);box-shadow:inset 0 -3px 0 var(--sun)}
+.konf-panes{overflow-y:auto;padding:clamp(16px,1.6vw,26px);overscroll-behavior:contain}
+.konf-panes h2{font-family:var(--d);font-weight:700;text-transform:uppercase;letter-spacing:-.02em;font-size:1.25rem;margin:1.1em 0 .5em}
+.konf-panes [data-pane]>h2:first-child,.konf-panes [data-pane]>div:first-child>h2:first-child{margin-top:0}
+.konf-panes .opt input:checked+span{background:var(--sun);color:var(--ink);box-shadow:none}
+.konf-panes .opt span{font-size:1rem;padding:.95em .8em}
+.opt.drei{grid-template-columns:repeat(3,1fr)}
+.opt.farben span::before{content:"";width:1.5em;height:1.5em;flex:none;box-shadow:0 0 0 2px var(--paper)}
+.o-7016 span::before{background:#383e42}.o-9005 span::before{background:#141516}.o-9016 span::before{background:#f1f0ea}.o-9006 span::before{background:#a1a1a0}
+.konf .haken{display:flex;gap:.7em;align-items:center;margin:.9em 0;cursor:pointer;font-family:var(--d);font-weight:700}
+.konf .haken input{width:24px;height:24px;accent-color:#F4B81C;flex:none}
+.konf .hinweis{color:#a9b9cc;margin-top:1em}
+.konf .zahl{margin-top:.5em}
+.konf-zus li{padding:.25em 0 .25em 1.3em;position:relative}
+.konf-zus li::before{content:"";position:absolute;left:0;top:.7em;width:.6em;height:.6em;background:var(--sun);clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
+.konf-fuss{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px clamp(16px,1.6vw,26px);background:var(--ink)}
+.konf-fuss .knopf{margin-left:auto;padding:.8em 1.1em}
+.konf[data-art=carport] .nur-haus>*:not(:first-child),.konf[data-art=carport] .nur-glas,.konf[data-art=carport] .nur-lamelle,.konf[data-art=carport] .nur-offen,.konf[data-art=lamelle] .nur-glas,.konf:not([data-art=lamelle]) .nur-lamelle,.konf:not([data-art=carport]) .nur-carport{display:none}
+.konf[data-art=carport] .nur-haus{display:none}
+.planbild{width:min(100%,520px);height:auto}
+@media(max-width:900px){.konf{grid-template-columns:1fr;height:auto;min-height:0}.konf-buehne{height:52svh;min-height:300px;position:sticky;top:0;z-index:2}.konf-tafel{grid-template-rows:auto auto auto}.konf-panes{overflow:visible}.konf-fuss{position:sticky;bottom:0;z-index:3}.konf-tipp{font-size:.8rem}.opt.drei{grid-template-columns:1fr}}

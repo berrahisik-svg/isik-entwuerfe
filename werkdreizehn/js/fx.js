@@ -191,7 +191,10 @@
     paper:{bg:'#F3F5F6',base:'#c3cfd8',accent:'#12213A'},
     sky:  {bg:'#D9E3EA',base:'#a9bccb',accent:'#12213A'},
     ink:  {bg:'#0B1524',base:'#25395a',accent:'#F4B81C'},
-    navy: {bg:'#12213A',base:'#2c446b',accent:'#F4B81C'}
+    navy: {bg:'#12213A',base:'#2c446b',accent:'#F4B81C'},
+    rain: {bg:'#3F5F7A',base:'#6f8ca4',accent:'#F4B81C'},
+    sun:  {bg:'#F4B81C',base:'#d39c0c',accent:'#0B1524'},
+    snow: {bg:'#FFFFFF',base:'#c9d5de',accent:'#12213A'}
   };
   function iso(host){
     var o=ISO[host.getAttribute('data-iso')]||ISO.paper, bg=hex(o.bg), b=hex(o.base), a=hex(o.accent);

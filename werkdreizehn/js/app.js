@@ -40,6 +40,7 @@
     var los=function(){ W.location.href=ziel; };
     if(fxv){ if(lenis) lenis.stop(); fxv.run(0,1,.6,los); } else if(varB&&anim){ d.classList.add('geht'); setTimeout(los,560); } else los();
   }
+  W.w13Wechsel=wechsel;
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a[href]'):null;
     if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button||a.target||a.hasAttribute('download')) return;
@@ -185,7 +186,7 @@
   var form=$('[data-form]');
   if(form){
     try{ var plan=JSON.parse(sessionStorage.getItem('w13-plan')||'null');
-      if(plan){ var u=$('[data-uebernahme]'); u.hidden=false; u.textContent='Aus dem Dach-Planer übernommen: '+plan.text; form.text.value=plan.text;
+      if(plan){ var u=$('[data-uebernahme]'); u.hidden=false; u.textContent='Aus dem Konfigurator übernommen: '+plan.text; form.text.value=plan.text; if(plan.bild&&/^data:image\/jpeg/.test(plan.bild)){ var pb=$('[data-planbild]'); pb.src=plan.bild; pb.hidden=false; }
         var MAP={lamelle:'Terrassendach',glas:'Glasdach',carport:'Carport',winter:'Wintergarten'}; if(MAP[plan.art]) form.art.value=MAP[plan.art]; }
     }catch(er){}
     form.addEventListener('submit',function(e){ e.preventDefault(); var m=$('[data-meldung]'); m.hidden=false;
