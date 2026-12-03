@@ -434,3 +434,23 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .menue-liste a svg{width:.62em;height:.62em;color:var(--sun);flex:none;align-self:center}
 .reihen.klein .reihe h3{font-size:clamp(1.3rem,2.3vw,2.3rem);overflow-wrap:anywhere}
 .reihen.klein{gap:clamp(18px,2vw,32px)}
+
+/* Produktübersicht und Produktseiten */
+.sprungleiste{display:flex;flex-wrap:wrap;gap:.4em 1.6em;font-family:var(--d);font-weight:700;font-size:1.15rem}
+.sprungleiste a{text-decoration:none;background:linear-gradient(var(--sun),var(--sun)) 0 100%/100% 2px no-repeat;padding-bottom:.2em}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(10px,1.2vw,18px)}
+.kachel{display:flex;flex-direction:column;gap:.6em;min-height:210px;padding:clamp(18px,1.8vw,28px);text-decoration:none;background:var(--ink);color:var(--paper);clip-path:polygon(0 7%,100% 0,100% 100%,0 100%);padding-top:clamp(34px,3vw,48px);transition:background-color .3s,color .3s,transform .5s var(--aus)}
+[data-t=navy] .kachel,[data-t=ink] .kachel{background:var(--paper);color:var(--ink)}
+.kachel h3{font-family:var(--d);font-weight:700;text-transform:uppercase;letter-spacing:-.02em;line-height:1;font-size:clamp(1.35rem,1.8vw,1.8rem);overflow-wrap:anywhere}
+.kachel p{font-size:1rem;opacity:.82}
+.kachel span{margin-top:auto;font-family:var(--d);font-weight:700;display:inline-flex;gap:.5em;align-items:center}
+.kachel svg{width:1.1em;height:1.1em;transition:transform .35s var(--aus)}
+@media(hover:hover){.kachel:hover{background:var(--sun);color:var(--ink);transform:translateY(-6px)}.kachel:hover svg{transform:translateX(.35em)}}
+.kurzkopf .marke a{text-decoration:none}
+.punkte li{padding:.3em 0 .3em 1.4em;position:relative;font-family:var(--d);font-weight:500;font-size:1.15rem}
+.punkte li::before{content:"";position:absolute;left:0;top:.75em;width:.65em;height:.65em;background:var(--ak);clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
+.blaettern{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,60px)}
+.blaettern a{text-decoration:none;display:grid;gap:.3em}
+.blaettern a:last-child{text-align:right}
+.blaettern small{color:var(--sun);font-family:var(--d);font-weight:700;font-size:1rem}
+.blaettern strong{font-family:var(--d);font-weight:700;text-transform:uppercase;letter-spacing:-.03em;line-height:1;font-size:clamp(1.3rem,3.4vw,3.4rem);overflow-wrap:anywhere}

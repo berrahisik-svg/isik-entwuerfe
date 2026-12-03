@@ -58,7 +58,7 @@ function start() {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); } catch (e) { renderer = null; }
   if (!renderer) { app.classList.add('ohne-3d'); form.addEventListener('input', () => anzeigen(lies())); anzeigen(lies()); zeig(0); knoepfe(null); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 120);
   cam.position.set(7.5, 4.2, 9.5);
   const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI / 2 - .04; ctl.minDistance = 4; ctl.maxDistance = 24; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
@@ -67,6 +67,15 @@ function start() {
   const sonne = new THREE.DirectionalLight(0xfff2d6, 2.4); sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048);
   Object.assign(sonne.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 }); sonne.shadow.bias = -.0004; scene.add(sonne); scene.add(sonne.target);
   const warm = new THREE.PointLight(0xffc98a, 0, 12, 1.6); scene.add(warm);
+  sonne.shadow.radius = 5; sonne.shadow.normalBias = .03;
+  /* Himmel als Kuppel mit Verlauf, dient auch als Spiegelung in Glas und Lack */
+  const himmelMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { oben: { value: new THREE.Color(0x5fa3dc) }, unten: { value: new THREE.Color(0xdcecf6) } },
+    vertexShader: 'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 oben;uniform vec3 unten;varying vec3 vP;void main(){float h=clamp(normalize(vP).y*1.25+.08,0.,1.);gl_FragColor=vec4(mix(unten,oben,pow(h,.6)),1.);}' });
+  const himmel = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), himmelMat); scene.add(himmel);
+  const pmrem = new THREE.PMREMGenerator(renderer), umw = new THREE.Scene(); umw.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), himmelMat.clone()));
+  const bodenU = new THREE.Mesh(new THREE.CircleGeometry(60, 24), new THREE.MeshBasicMaterial({ color: 0x8a8272 })); bodenU.rotation.x = -Math.PI / 2; bodenU.position.y = -1; umw.add(bodenU);
+  scene.environment = pmrem.fromScene(umw, .04).texture;
 
   function leinwand(w, h, mal) { const c = document.createElement('canvas'); c.width = w; c.height = h; mal(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
   const texHolz = leinwand(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#b89472', '#ac8866', '#c09c7a', '#a88462'][i % 4]; g.fillRect(0, i * 32, w, 31); g.fillStyle = 'rgba(60,40,25,.35)'; g.fillRect(0, i * 32 + 31, w, 1); g.fillRect((i * 97) % w, i * 32, 1, 31); } });
@@ -75,8 +84,9 @@ function start() {
   const M = {
     boden: new THREE.MeshStandardMaterial({ map: texHolz, roughness: .9 }), rasen: new THREE.MeshStandardMaterial({ color: 0x7f9a6a, roughness: 1 }),
     putz: new THREE.MeshStandardMaterial({ color: 0xece9e2, roughness: .95 }), klinker: new THREE.MeshStandardMaterial({ map: texKlinker, roughness: .9 }),
-    fenster: new THREE.MeshStandardMaterial({ color: 0x1a2530, roughness: .15, metalness: .3 }), rahmen: new THREE.MeshStandardMaterial({ color: 0x383e42, roughness: .45, metalness: .35 }),
-    glas: new THREE.MeshPhysicalMaterial({ color: 0xcfeaf6, transparent: true, opacity: .26, roughness: .04, metalness: 0, side: THREE.DoubleSide, depthWrite: false }),
+    fenster: new THREE.MeshStandardMaterial({ color: 0x1a2530, roughness: .06, metalness: .9 }), rahmen: new THREE.MeshStandardMaterial({ color: 0x383e42, roughness: .42, metalness: .55 }),
+    gruen: new THREE.MeshStandardMaterial({ color: 0x4f7a45, roughness: 1 }), topf: new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: .7 }), moebel: new THREE.MeshStandardMaterial({ color: 0xd8d2c6, roughness: .9 }), holz: new THREE.MeshStandardMaterial({ color: 0x8a6a4c, roughness: .8 }), auto: new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: .3, metalness: .7 }), reifen: new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: .9 }), sockel: new THREE.MeshStandardMaterial({ color: 0x8d8a85, roughness: .95 }),
+    glas: new THREE.MeshPhysicalMaterial({ color: 0xd6edf7, transparent: true, opacity: .2, roughness: .02, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }),
     tuch: new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: .95, side: THREE.DoubleSide }),
     led: new THREE.MeshStandardMaterial({ color: 0xfff1d0, emissive: 0xffd9a0, emissiveIntensity: .4 }), heiz: new THREE.MeshStandardMaterial({ color: 0x2a2a2a, emissive: 0xff5a1a, emissiveIntensity: 0 }),
     linie: new THREE.LineBasicMaterial({ color: 0xF4B81C })
@@ -105,10 +115,21 @@ function start() {
     if (!frei) { const wh = Math.max(3.3, Hb + .7);
       kasten(B + 3.4, wh, .3, z.fassade === 'klinker' ? M.klinker : M.putz, 0, wh / 2, -.15); if (z.fassade === 'klinker') texKlinker.repeat.set((B + 3.4) / 1.0, wh / .5);
       const fb = Math.min(B * .5, 2.6); kasten(fb, 2.1, .06, M.fenster, 0, 1.08, .01, false); kasten(fb + .12, .08, .1, M.rahmen, 0, 2.17, .02);
+      kasten(.07, 2.1, .09, M.rahmen, -fb / 2, 1.08, .02); kasten(.07, 2.1, .09, M.rahmen, fb / 2, 1.08, .02); kasten(.06, 2.1, .09, M.rahmen, 0, 1.08, .02);
+      kasten(B + 3.44, .32, .34, M.sockel, 0, .16, -.15);
+      [-1, 1].forEach(si => { const fx = si * (B / 2 + 1.0); kasten(.9, 1.2, .06, M.fenster, fx, 1.6, .01, false); kasten(1.0, .07, .1, M.rahmen, fx, 2.24, .02); kasten(1.06, .05, .16, M.sockel, fx, .98, .04); });
       if (z.vorsprung) kasten(B + 3.8, .14, .7, new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: .8 }), 0, wh + .07, .15); }
     const n = Math.max(2, Math.ceil(B / 3.6) + 1);
     for (let i = 0; i < n; i++) { const x = -B / 2 + st / 2 + (B - st) * i / (n - 1); kasten(st, H, st, M.rahmen, x, H / 2, T - st / 2); if (frei) kasten(st, Hb, st, M.rahmen, x, Hb / 2, st / 2); }
-    kasten(B, .17, st, M.rahmen, 0, H + .085, T - st / 2); kasten(B, .17, .07, M.rahmen, 0, Hb + .085, frei ? st / 2 : .035);
+    kasten(B, .17, st, M.rahmen, 0, H + .085, T - st / 2); kasten(B + .04, .1, .09, M.rahmen, 0, H + .1, T + .03);
+    for (let i = 0; i < n; i++) { const x = -B / 2 + st / 2 + (B - st) * i / (n - 1); kasten(st + .08, .015, st + .08, M.rahmen, x, .038, T - st / 2, false); }
+    const kuebel = (x, zz, hh) => { kasten(.5, .5, .5, M.topf, x, .28, zz); const g = new THREE.Mesh(new THREE.SphereGeometry(hh, 12, 10), M.gruen); g.position.set(x, .55 + hh * .8, zz); g.scale.y = 1.25; g.castShadow = true; gruppe.add(g); };
+    if (z.art === 'carport') { const car = (x) => { kasten(1.8, .55, 4.3, M.auto, x, .62, T / 2); kasten(1.6, .5, 2.2, M.fenster, x, 1.12, T / 2 - .2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .24, 20), M.reifen); r.rotation.z = Math.PI / 2; r.position.set(x + q[0] * .86, .33, T / 2 + q[1] * 1.35); r.castShadow = true; gruppe.add(r); }); };
+      if (T >= 4.6) { if (B >= 5.4) { car(-B / 4); car(B / 4); } else car(0); } }
+    else { kuebel(-B / 2 - .65, T + .2, .34); kuebel(B / 2 + .65, T + .2, .3);
+      if (B >= 3 && T >= 2.6) { const tz = T * .55; kasten(1.6, .05, .9, M.holz, 0, .74, tz); [[-.7, -.35], [.7, -.35], [-.7, .35], [.7, .35]].forEach(q => kasten(.06, .72, .06, M.topf, q[0], .37, tz + q[1]));
+        [[-.45, -.85], [.45, -.85], [-.45, .85], [.45, .85]].forEach(q => { kasten(.46, .06, .46, M.moebel, q[0], .45, tz + q[1]); kasten(.46, .5, .05, M.moebel, q[0], .72, tz + q[1] + Math.sign(q[1]) * .22); kasten(.4, .42, .4, M.topf, q[0], .22, tz + q[1], false); }); } }
+    for (let i = -3; i <= 3; i++) { const g = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), M.gruen); g.position.set(i * 2.6 + (i % 2) * .4, .7, T + 7 + (i % 2)); g.scale.set(1.3, 1, 1); g.castShadow = true; gruppe.add(g); } kasten(B, .17, .07, M.rahmen, 0, Hb + .085, frei ? st / 2 : .035);
     const yM = (H + Hb) / 2 + .17;
     const sparren = flach ? 2 : Math.max(2, Math.round(B / .85) + 1);
     for (let i = 0; i < sparren; i++) { const x = -B / 2 + .035 + (B - .07) * i / (sparren - 1); const s = kasten(.07, .12, L, M.rahmen, x, yM, T / 2); s.rotation.x = a;
@@ -137,7 +158,7 @@ function start() {
     sonne.position.set(Math.sin(az) * 14, Math.sin(hoehe) * 16 + .5, Math.cos(az) * 9 + 6); sonne.target.position.set(0, 0, z.t / 2);
     sonne.intensity = nacht ? 0 : .5 + tag * 2.3; sonne.color.setHex(tag < .45 ? 0xffc38a : 0xfff2d6); hemi.intensity = nacht ? .16 : .45 + tag * .75;
     if (nacht) farbe.copy(NACHT); else farbe.copy(ABEND).lerp(TAG, Math.min(1, tag * 1.6));
-    scene.background = farbe; M.rasen.color.setHex(nacht ? 0x1c2a22 : 0x7f9a6a);
+    himmelMat.uniforms.unten.value.copy(farbe); himmelMat.uniforms.oben.value.copy(nacht ? NACHT : farbe).lerp(new THREE.Color(nacht ? 0x05080f : 0x3f86c9), nacht ? .6 : Math.min(1, tag * 1.2)); scene.background = null; scene.environmentIntensity = nacht ? .08 : .35 + tag * .65; M.rasen.color.setHex(nacht ? 0x1c2a22 : 0x7f9a6a);
     const an = nacht || tag < .35; warm.intensity = z.led && an ? 14 : 0; M.led.emissiveIntensity = z.led && an ? 3 : .4; M.heiz.emissiveIntensity = z.heiz && an ? 1.6 : 0;
   }
   function groesse() { const w = buehne.clientWidth, h = buehne.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
