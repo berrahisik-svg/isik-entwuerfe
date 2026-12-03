@@ -467,3 +467,10 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .konf-wetter{display:flex;gap:4px}
 .konf-wetter svg{width:1.2em;height:1.2em}
 .konf-werkzeug{max-width:860px}
+
+.mit-icon{display:inline-flex;gap:.55em;align-items:center}
+.mit-icon svg{width:1.1em;height:1.1em;flex:none;color:var(--ak,var(--sun))}
+.fuss .mit-icon svg{color:var(--sun)}
+.kontaktdaten{display:flex;flex-wrap:wrap;gap:.6em 2em;font-family:var(--d);font-weight:700;font-size:1.15rem}
+.kontaktdaten a{text-decoration:none}
+.recht a{text-decoration:underline}

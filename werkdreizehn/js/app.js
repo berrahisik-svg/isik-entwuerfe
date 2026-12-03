@@ -191,7 +191,7 @@
     }catch(er){}
     form.addEventListener('submit',function(e){ e.preventDefault(); var m=$('[data-meldung]'); m.hidden=false;
       if(!form.checkValidity()){ m.textContent='Bitte Name, E-Mail und die Zustimmung zum Datenschutz ausfüllen.'; var f=$(':invalid',form); if(f) f.focus(); return; }
-      m.textContent='Entwurf: Das Formular ist noch nicht mit einem Postfach verbunden. Es wurde nichts gesendet.'; });
+      m.textContent='Entwurf: Das Formular ist noch nicht mit dem Postfach verbunden, es wurde nichts gesendet. Bitte schreiben Sie an info@werkdreizehn.de.'; });
   }
 
   if(!anim) return;
