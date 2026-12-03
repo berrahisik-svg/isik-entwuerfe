@@ -91,10 +91,28 @@ function start() {
     glas: new THREE.MeshPhysicalMaterial({ color: 0xd6edf7, transparent: true, opacity: .2, roughness: .02, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }),
     tuch: new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: .95, side: THREE.DoubleSide }),
     led: new THREE.MeshStandardMaterial({ color: 0xfff1d0, emissive: 0xffd9a0, emissiveIntensity: .4 }), heiz: new THREE.MeshStandardMaterial({ color: 0x2a2a2a, emissive: 0xff5a1a, emissiveIntensity: 0 }),
+    dachz: new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: .85 }), schneeM: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), stamm: new THREE.MeshStandardMaterial({ color: 0x5b4636, roughness: 1 }),
     linie: new THREE.LineBasicMaterial({ color: 0xF4B81C })
   };
   const rasen = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.rasen); rasen.rotation.x = -Math.PI / 2; rasen.position.y = -.03; rasen.receiveShadow = true; scene.add(rasen);
   const gruppe = new THREE.Group(); scene.add(gruppe);
+  /* Wetter in der Szene: Regen als Striche, Schnee als Flocken. Unter dem Dach bleibt es trocken. */
+  let wetter = 'sonne', dachInfo = { B: 5, T: 3.5, H: 2.3 }, aufbau = [], letzteArt = '', einflug = performance.now();
+  const NR = 1300, NS = 1600, px = new Float32Array(NS), py = new Float32Array(NS), pz = new Float32Array(NS);
+  for (let i = 0; i < NS; i++) { px[i] = (Math.random() - .5) * 30; py[i] = Math.random() * 13; pz[i] = (Math.random() - .5) * 30 + 3; }
+  const rPos = new Float32Array(NR * 6), sPos = new Float32Array(NS * 3);
+  const regen = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(rPos, 3)), new THREE.LineBasicMaterial({ color: 0xd4e6f3, transparent: true, opacity: .5 }));
+  const schnee = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sPos, 3)), new THREE.PointsMaterial({ color: 0xffffff, size: .075, transparent: true, opacity: .92 }));
+  regen.frustumCulled = schnee.frustumCulled = false; regen.visible = schnee.visible = false; scene.add(regen); scene.add(schnee);
+  scene.fog = new THREE.Fog(0xdcecf6, 22, 75); let zuletzt = performance.now();
+  function wetterLauf(dt, t) { const r = wetter === 'regen', s = wetter === 'schnee'; regen.visible = r; schnee.visible = s; if (!r && !s) return;
+    const n = r ? NR : NS, v = r ? 15 : 1.25, d = dachInfo;
+    for (let i = 0; i < n; i++) { py[i] -= v * dt * (.8 + (i % 5) * .08); if (s) px[i] += Math.sin(t * .8 + i) * .25 * dt;
+      const unter = Math.abs(px[i]) < d.B / 2 + .1 && pz[i] > -.2 && pz[i] < d.T + .15 && py[i] < d.H + .45;
+      if (py[i] < 0 || unter) { py[i] = 9 + Math.random() * 4; px[i] = (Math.random() - .5) * 30; pz[i] = (Math.random() - .5) * 30 + 3; }
+      if (r) { const o = i * 6; rPos[o] = px[i]; rPos[o + 1] = py[i]; rPos[o + 2] = pz[i]; rPos[o + 3] = px[i] + .04; rPos[o + 4] = py[i] + .42; rPos[o + 5] = pz[i]; }
+      else { const o = i * 3; sPos[o] = px[i]; sPos[o + 1] = py[i]; sPos[o + 2] = pz[i]; } }
+    (r ? regen : schnee).geometry.attributes.position.needsUpdate = true; }
   const massEl = $('[data-mass]'); let marken = [];
 
   function kasten(w, h, d, mat, x, y, z, schatten) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = schatten !== false; m.receiveShadow = true; gruppe.add(m); return m; }
@@ -120,6 +138,7 @@ function start() {
       kasten(.07, 2.1, .09, M.rahmen, -fb / 2, 1.08, .02); kasten(.07, 2.1, .09, M.rahmen, fb / 2, 1.08, .02); kasten(.06, 2.1, .09, M.rahmen, 0, 1.08, .02);
       kasten(B + 3.44, .32, .34, M.sockel, 0, .16, -.15);
       [-1, 1].forEach(si => { const fx = si * (B / 2 + 1.0); kasten(.9, 1.2, .06, M.fenster, fx, 1.6, .01, false); kasten(1.0, .07, .1, M.rahmen, fx, 2.24, .02); kasten(1.06, .05, .16, M.sockel, fx, .98, .04); });
+      kasten(B + 3.4, wh, 5, z.fassade === 'klinker' ? M.klinker : M.putz, 0, wh / 2, -2.8); { const dz = kasten(B + 4.4, .2, 3.8, M.dachz, 0, wh + .95, -1.3); dz.rotation.x = .5; }
       if (z.vorsprung) kasten(B + 3.8, .14, .7, new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: .8 }), 0, wh + .07, .15); }
     const n = Math.max(2, Math.ceil(B / 3.6) + 1);
     for (let i = 0; i < n; i++) { const x = -B / 2 + st / 2 + (B - st) * i / (n - 1); kasten(st, H, st, M.rahmen, x, H / 2, T - st / 2); if (frei) kasten(st, Hb, st, M.rahmen, x, Hb / 2, st / 2); }
@@ -158,7 +177,12 @@ function start() {
     {
     }
     if (z.mass) { masslinie(new THREE.Vector3(-B / 2, .05, T + .7), new THREE.Vector3(B / 2, .05, T + .7), de(B, 1) + ' m'); masslinie(new THREE.Vector3(B / 2 + .7, .05, 0), new THREE.Vector3(B / 2 + .7, .05, T), de(T, 1) + ' m'); masslinie(new THREE.Vector3(-B / 2 - .5, 0, T), new THREE.Vector3(-B / 2 - .5, H, T), de(H, 2) + ' m'); }
-    ctl.target.set(0, H * .55, T * .5); warm.position.set(0, H - .2, T * .5);
+    ctl.target.set(0, H * .55, T * .5); warm.position.set(0, H - .2, T * .5); dachInfo = { B: B, T: T, H: H };
+    const baum = (x, zz, h) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(.14, .2, h, 8), M.stamm); s.position.set(x, h / 2, zz); s.castShadow = true; gruppe.add(s);
+      [[0, h + .5, 1.25], [.5, h + .1, .95], [-.45, h + .2, .9]].forEach(q => { const g = new THREE.Mesh(new THREE.SphereGeometry(q[2], 12, 10), M.gruen); g.position.set(x + q[0], q[1], zz + q[0] * .4); g.castShadow = true; gruppe.add(g); }); };
+    baum(-B / 2 - 4.2, T + 3.5, 2.6); baum(B / 2 + 4.6, T + 1.5, 3.1); baum(B / 2 + 2.5, T + 8, 2.3); baum(-B / 2 - 1.5, T + 9, 2.8);
+    if (wetter === 'schnee') { if (z.art !== 'lamelle' || z.winkel < 25) { const sl = kasten(B + .06, .09, L + .06, M.schneeM, 0, yM + .16, T / 2, false); sl.rotation.x = a; }
+      const sb = new THREE.Mesh(new THREE.BoxGeometry(B + 2.4, .05, 1.4), M.schneeM); sb.position.set(0, .06, T + 1.0); sb.receiveShadow = true; gruppe.add(sb); }
   }
   const TAG = new THREE.Color(0xbfdcf0), ABEND = new THREE.Color(0xf0b184), NACHT = new THREE.Color(0x0B1524), farbe = new THREE.Color();
   function licht(z) {
@@ -168,17 +192,27 @@ function start() {
     sonne.castShadow = z.schatten; sonne.intensity = nacht ? 0 : .5 + tag * 2.3; sonne.color.setHex(tag < .45 ? 0xffc38a : 0xfff2d6); hemi.intensity = nacht ? .16 : .45 + tag * .75;
     if (nacht) farbe.copy(NACHT); else farbe.copy(ABEND).lerp(TAG, Math.min(1, tag * 1.6));
     himmelMat.uniforms.unten.value.copy(farbe); himmelMat.uniforms.oben.value.copy(nacht ? NACHT : farbe).lerp(new THREE.Color(nacht ? 0x05080f : 0x3f86c9), nacht ? .6 : Math.min(1, tag * 1.2)); scene.background = null; scene.environmentIntensity = nacht ? .08 : .35 + tag * .65; M.rasen.color.setHex(nacht ? 0x1c2a22 : 0x7f9a6a);
+    if (wetter !== 'sonne' && !nacht) { const rg = wetter === 'regen'; himmelMat.uniforms.unten.value.setHex(rg ? 0x9ba8b4 : 0xd9e0e6); himmelMat.uniforms.oben.value.setHex(rg ? 0x55636f : 0xa7b3be); sonne.intensity *= .3; scene.environmentIntensity *= .7; }
+    M.rasen.color.setHex(nacht ? 0x1c2a22 : wetter === 'schnee' ? 0xe9eef2 : wetter === 'regen' ? 0x6c8a5e : 0x7f9a6a); M.boden.roughness = wetter === 'regen' ? .28 : .9; M.boden.metalness = wetter === 'regen' ? .25 : 0;
+    scene.fog.color.copy(himmelMat.uniforms.unten.value); scene.fog.near = wetter === 'sonne' ? 24 : 12; scene.fog.far = wetter === 'sonne' ? 80 : 46;
+    M.fenster.emissive.setHex(0xffd9a0); M.fenster.emissiveIntensity = nacht ? .55 : 0;
     const an = nacht || tag < .35; warm.intensity = z.led && an ? 14 : 0; M.led.emissiveIntensity = z.led && an ? 3 : .4; M.heiz.emissiveIntensity = z.heiz && an ? 1.6 : 0;
   }
   function groesse() { const w = buehne.clientWidth, h = buehne.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const v = new THREE.Vector3(); let sichtbar = true;
-  function bild() { requestAnimationFrame(bild); if (!sichtbar || document.hidden) return; ctl.update(); renderer.render(scene, cam);
+  function bild() { requestAnimationFrame(bild); if (!sichtbar || document.hidden) return;
+    const jetzt = performance.now(), dt = Math.min(.05, (jetzt - zuletzt) / 1000); zuletzt = jetzt; wetterLauf(dt, jetzt / 1000);
+    if (aufbau.length) { let fertig = true; aufbau.forEach(o => { const p = Math.max(0, Math.min(1, (jetzt - o.userData.t0) / 600)); if (p < 1) fertig = false; o.visible = p > 0; const e = 1 - Math.pow(1 - p, 3); o.position.y = o.userData.y + 2.4 * (1 - e); }); if (fertig) aufbau = []; }
+    if (einflug) { const p = Math.min(1, (jetzt - einflug) / 2400), e = 1 - Math.pow(1 - p, 3); if (!app.classList.contains('beruehrt')) cam.position.set(15 - 7.5 * e, 9 - 4.8 * e, 21 - 11.5 * e); if (p >= 1 || app.classList.contains('beruehrt')) einflug = 0; }
+    ctl.update(); renderer.render(scene, cam);
     const w = buehne.clientWidth, h = buehne.clientHeight; marken.forEach(m => { v.copy(m.p).project(cam); m.el.style.transform = 'translate(-50%,-50%) translate(' + ((v.x * .5 + .5) * w).toFixed(1) + 'px,' + ((-v.y * .5 + .5) * h).toFixed(1) + 'px)'; }); }
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { sichtbar = es[0].isIntersecting; }).observe(buehne);
-  function neu() { const z = lies(); anzeigen(z); baue(z); licht(z); }
+  function neu() { const z = lies(); anzeigen(z); baue(z); licht(z);
+    const key = z.art + z.aufbau + wetter; if (key !== letzteArt) { if (letzteArt && letzteArt.slice(0, -wetter.length) !== key.slice(0, -wetter.length) || !letzteArt) { const t0 = performance.now(); aufbau = gruppe.children.slice(); aufbau.forEach((o, i) => { o.userData.y = o.position.y; o.userData.t0 = t0 + Math.min(i, 110) * 11; o.visible = false; }); } letzteArt = key; } }
   form.addEventListener('input', neu); form.addEventListener('change', neu);
   $('[data-zeit]').addEventListener('input', neu);
   ['[data-masse]', '[data-schatten]'].forEach(q => $(q).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); neu(); }));
+  $$('[data-w3]').forEach(b => b.addEventListener('click', () => { wetter = b.getAttribute('data-w3'); $$('[data-w3]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); neu(); }));
   $('[data-nacht]').addEventListener('click', e => { const b = e.currentTarget, an = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', an ? 'true' : 'false'); $('[data-zeit]').value = an ? 21.75 : 13; neu(); });
   window.addEventListener('resize', groesse); if (window.ResizeObserver) new ResizeObserver(groesse).observe(buehne);
   groesse(); neu(); zeig(0); bild(); knoepfe(renderer);

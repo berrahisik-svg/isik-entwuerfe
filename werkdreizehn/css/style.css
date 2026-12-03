@@ -463,3 +463,7 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .planfotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px}
 .konf-werkzeug{flex-wrap:wrap;max-width:680px}
 .konf[data-art=lamelle] .nur-neigung,.konf[data-art=carport] .nur-neigung,.konf[data-art=skyview] .nur-neigung{display:none}
+
+.konf-wetter{display:flex;gap:4px}
+.konf-wetter svg{width:1.2em;height:1.2em}
+.konf-werkzeug{max-width:860px}
