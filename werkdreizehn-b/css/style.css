@@ -378,3 +378,8 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .var-b.geht .blende i{transform:scaleY(1)!important;transition-duration:.5s;transition-delay:0s!important}
 [data-kipp] img{transition:transform 1s var(--aus)}
 @media(hover:hover){[data-kipp]:hover img{transform:scale(1.08) rotate(-.6deg)}}
+/* Menü am Handy: nichts läuft seitlich hinaus */
+.menue{overflow-x:hidden;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.menue-liste{min-width:0}
+.menue-liste a{font-size:clamp(1.6rem,min(5.6vh,8.4vw),4.6rem);flex-wrap:wrap;column-gap:.5em;row-gap:0}
+@media(max-width:860px){.menue{grid-template-columns:minmax(0,1fr)}.menue-liste a{width:auto}.menue-liste a small{font-size:.9rem}}
