@@ -186,7 +186,7 @@
   var form=$('[data-form]');
   if(form){
     try{ var plan=JSON.parse(sessionStorage.getItem('w13-plan')||'null');
-      if(plan){ var u=$('[data-uebernahme]'); u.hidden=false; u.textContent='Aus dem Konfigurator übernommen: '+plan.text; form.text.value=plan.text; if(plan.bild&&/^data:image\/jpeg/.test(plan.bild)){ var pb=$('[data-planbild]'); pb.src=plan.bild; pb.hidden=false; }
+      if(plan){ var u=$('[data-uebernahme]'); u.hidden=false; u.textContent='Aus dem Konfigurator übernommen: '+plan.text; form.text.value=plan.text; if(plan.bild&&/^data:image\/jpeg/.test(plan.bild)){ var pb=$('[data-planbild]'); pb.src=plan.bild; pb.hidden=false; } if(plan.fotos&&plan.fotos.length){ var pf=document.createElement('div'); pf.className='planfotos breit'; plan.fotos.slice(0,3).forEach(function(d){ if(/^data:image\/jpeg/.test(d)){ var i=new Image(); i.src=d; i.alt='Baustellenbild'; pf.appendChild(i); } }); u.parentNode.insertBefore(pf,u.nextSibling.nextSibling); }
         var MAP={lamelle:'Terrassendach',glas:'Glasdach',carport:'Carport',winter:'Wintergarten'}; if(MAP[plan.art]) form.art.value=MAP[plan.art]; }
     }catch(er){}
     form.addEventListener('submit',function(e){ e.preventDefault(); var m=$('[data-meldung]'); m.hidden=false;

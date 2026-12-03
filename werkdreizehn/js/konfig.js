@@ -9,10 +9,11 @@ function start() {
   const $ = (s, c) => (c || app).querySelector(s), $$ = (s, c) => Array.from((c || app).querySelectorAll(s));
   const form = $('[data-konf]'), canvas = $('[data-konf-canvas]'), buehne = $('.konf-buehne');
   const de = (n, st) => n.toLocaleString('de-DE', { minimumFractionDigits: st || 0, maximumFractionDigits: st || 0 });
-  const NAMEN = { terrasse: 'Terrassendach', lamelle: 'Lamellendach', carport: 'Carport', winter: 'Wintergarten' };
-  const DACH = { klar: 'Klarglas', matt: 'Mattglas', sonne: 'Sonnenschutzglas', steg: 'Stegplatten' };
+  const NAMEN = { terrasse: 'Terrassendach TDS', skyview: 'Flachdach SkyView', lamelle: 'Lamellendach SunPro', carport: 'Carport Flat Line', winter: 'Kaltwintergarten' };
+  const MARK = { unter: 'Unterdachmarkise', auf: 'Aufdachmarkise' }; let fotos = [];
+  const DACH = { klar: '8 mm klar (VSG)', matt: '8 mm matt (VSG)', sonne: 'Sonnenschutzglas', steg: 'Stegplatten 16 mm' };
   const FARBE = { 7016: ['Anthrazitgrau RAL 7016', 0x383e42], 9005: ['Tiefschwarz RAL 9005', 0x141516], 9016: ['Verkehrsweiß RAL 9016', 0xf1f0ea], 9006: ['Weißaluminium RAL 9006', 0xa1a1a0] };
-  const SEITE = { offen: 'offen', fest: 'Glas fest', schiebe: 'Glasschiebewand', markise: 'elektrische Senkrechtmarkise' };
+  const SEITE = { offen: 'offen', fest: 'Festverglasung', schiebe: 'Glasschiebewand', markise: 'elektrische Senkrechtmarkise' };
 
   /* ---------- Reiter ---------- */
   const reiter = $$('[data-tab]'), tafeln = $$('[data-pane]'); let aktiv = 0;
@@ -28,24 +29,25 @@ function start() {
   function lies() { const f = form; return {
     art: f.art.value, aufbau: f.aufbau.value, fassade: f.fassade.value, vorsprung: f.vorsprung.checked,
     b: +f.b.value, t: +f.t.value, h: +f.h.value, dach: f.dach.value, winkel: +f.winkel.value, farbe: f.farbe.value,
-    links: f.links.value, rechts: f.rechts.value, front: f.front.value, markise: f.markise.checked, aus: +f.aus.value,
-    led: f.led.checked, heiz: f.heiz.checked, zeit: +$('[data-zeit]').value, mass: $('[data-masse]').getAttribute('aria-pressed') === 'true' }; }
+    links: f.links.value, rechts: f.rechts.value, front: f.front.value, markise: f.markise.value || 'ohne', aus: +f.aus.value, neigung: +f.neigung.value, ral: f.ral.value.trim().slice(0, 40),
+    led: f.led.value === '1', lsp: +f.lsp.value, heiz: f.heiz.checked, schatten: $('[data-schatten]').getAttribute('aria-pressed') === 'true', zeit: +$('[data-zeit]').value, mass: $('[data-masse]').getAttribute('aria-pressed') === 'true' }; }
   function setze(z) { Object.keys(z).forEach(k => { const el = form.elements[k]; if (!el) return;
-    if (el.type === 'checkbox') el.checked = !!z[k]; else el.value = z[k]; }); }
-  try { const alt = JSON.parse(localStorage.getItem('w13-konf') || 'null'); if (alt) setze(alt); } catch (e) {}
+    if (el.type === 'checkbox') el.checked = !!z[k]; else el.value = (k === 'led' ? (z[k] ? '1' : '0') : z[k]); }); }
+  try { const alt = JSON.parse(localStorage.getItem('w13-konf2') || 'null'); if (alt) setze(alt); } catch (e) {}
 
   function text(z) {
     const wand = z.art === 'carport' || z.aufbau === 'frei' ? 'freistehend' : 'an der Hauswand';
-    const t = [NAMEN[z.art] + ' ' + wand, de(z.b, 1) + ' m breit, ' + de(z.t, 1) + ' m tief, Durchgang ' + de(z.h, 2) + ' m', 'Farbe ' + FARBE[z.farbe][0]];
-    if (z.art === 'terrasse' || z.art === 'winter') t.push('Dach: ' + DACH[z.dach]);
+    const flachT = z.art === 'lamelle' || z.art === 'carport' || z.art === 'skyview';
+    const t = [NAMEN[z.art] + ' ' + wand, Math.round(z.b * 100) + ' cm breit, ' + Math.round(z.t * 100) + ' cm tief, Höhe an der Wand ' + Math.round(z.h * 100) + ' cm' + (flachT ? '' : ', Dachneigung ' + z.neigung + ' Grad'), 'Profilfarbe ' + (z.ral ? 'Wunsch: ' + z.ral.replace(/[<>&]/g, '') : FARBE[z.farbe][0])];
+    if (z.art === 'terrasse' || z.art === 'winter' || z.art === 'skyview') t.push('Eindeckung: ' + DACH[z.dach]);
     if (z.art === 'lamelle') t.push('Lamellen drehbar');
-    if (z.art !== 'carport') { const s = []; if (z.links !== 'offen') s.push('links ' + SEITE[z.links]); if (z.rechts !== 'offen') s.push('rechts ' + SEITE[z.rechts]); if (z.front !== 'offen') s.push('vorne ' + SEITE[z.front]); if (s.length) t.push('Seiten: ' + s.join(', ')); }
-    if (z.markise && z.art !== 'carport') t.push('Markise unter dem Dach');
-    if (z.led) t.push('LED-Spots'); if (z.heiz && z.art !== 'carport') t.push('Heizstrahler');
+    if (z.art !== 'carport') { const s = []; if (z.links !== 'offen') s.push('links ' + SEITE[z.links]); if (z.rechts !== 'offen') s.push('rechts ' + SEITE[z.rechts]); if (z.front !== 'offen') s.push('vorne ' + SEITE[z.front]); if (s.length) t.push('Erweiterungen: ' + s.join(', ')); }
+    if (z.markise !== 'ohne' && z.art !== 'carport') t.push(MARK[z.markise]);
+    if (z.led) t.push('LED-Set'); if (z.lsp) t.push('Lautsprecher ' + z.lsp + 'er-Set'); if (fotos.length) t.push(fotos.length + ' Baustellenbild' + (fotos.length > 1 ? 'er' : '')); if (z.heiz && z.art !== 'carport') t.push('Heizstrahler');
     return t;
   }
   function anzeigen(z) {
-    $('#kbo').textContent = de(z.b, 1) + ' m'; $('#kto').textContent = de(z.t, 1) + ' m'; $('#kho').textContent = de(z.h, 2) + ' m';
+    $('#kbo').textContent = Math.round(z.b * 100) + ' cm'; $('#kto').textContent = Math.round(z.t * 100) + ' cm'; $('#kho').textContent = Math.round(z.h * 100) + ' cm'; $('#kno').textContent = z.neigung + ' Grad';
     $('#kwo').textContent = z.winkel < 10 ? 'geschlossen' : z.winkel < 50 ? 'halb offen' : 'offen'; $('#kao').textContent = Math.round(z.aus * 100) + ' %';
     $('#kzo').textContent = (z.zeit < 6.2 || z.zeit > 20.3) ? 'Nacht' : Math.floor(z.zeit) + ' Uhr';
     $('[data-kflaeche]').textContent = de(z.b * z.t, 1);
@@ -108,8 +110,8 @@ function start() {
 
   function baue(z) {
     gruppe.traverse(o => { if (o.geometry) o.geometry.dispose(); }); gruppe.clear(); massEl.textContent = ''; marken = [];
-    const B = z.b, T = z.t, H = z.h, frei = z.art === 'carport' || z.aufbau === 'frei', flach = z.art === 'lamelle' || z.art === 'carport';
-    const Hb = H + (flach ? .04 : T * .13), a = Math.atan2(Hb - H, T), L = Math.hypot(T, Hb - H), st = .11;
+    const B = z.b, T = z.t, frei = z.art === 'carport' || z.aufbau === 'frei', flach = z.art === 'lamelle' || z.art === 'carport' || z.art === 'skyview';
+    const Hb = z.h, H = Math.max(1.85, flach ? Hb - .04 : Hb - Math.tan(z.neigung * Math.PI / 180) * T), a = Math.atan2(Hb - H, T), L = Math.hypot(T, Hb - H), st = .11;
     M.rahmen.color.setHex(FARBE[z.farbe][1]);
     const terr = new THREE.Mesh(new THREE.BoxGeometry(B + 2.4, .06, T + 2), z.art === 'carport' ? new THREE.MeshStandardMaterial({ color: 0x9a9a98, roughness: .95 }) : M.boden); terr.position.set(0, 0, T / 2 + .3); terr.receiveShadow = true; gruppe.add(terr);
     if (!frei) { const wh = Math.max(3.3, Hb + .7);
@@ -142,12 +144,18 @@ function start() {
     if (z.art !== 'carport') {
       const voll = z.art === 'winter';
       const li = voll && z.links === 'offen' ? 'fest' : z.links, re = voll && z.rechts === 'offen' ? 'fest' : z.rechts, fr = voll && z.front === 'offen' ? 'schiebe' : z.front;
-      if (li !== 'offen') glaswand(.02, H, T - st, -B / 2 + .05, H / 2, T / 2, li === 'schiebe' ? 4 : 2, true);
-      if (re === 'markise') { kasten(.13, .13, T - st, M.rahmen, B / 2 - .06, H - .07, T / 2); kasten(.012, H * .78, T - st - .12, M.tuch, B / 2 - .06, H - .13 - H * .39, T / 2); kasten(.04, .04, T - st - .08, M.rahmen, B / 2 - .06, H - .13 - H * .78, T / 2); }
-      else if (re !== 'offen') glaswand(.02, H, T - st, B / 2 - .05, H / 2, T / 2, 2, true);
-      if (fr !== 'offen') glaswand(B - st * 2, H, .02, 0, H / 2, T - st / 2, Math.max(3, Math.round(B / 1.1)), false);
-      if (z.markise && z.aus > .02) { const len = (L - .3) * z.aus; const m = kasten(B - .25, .012, len, M.tuch, 0, 0, 0, true); m.rotation.x = a; m.position.set(0, Hb - .08 - Math.sin(a) * (len / 2 + .1), Math.cos(a) * (len / 2 + .1)); }
+      const wand = (typ, pos) => { if (typ === 'offen') return; const lr = pos !== 'v', x = pos === 'l' ? -B / 2 + .06 : pos === 'r' ? B / 2 - .06 : 0;
+        if (typ === 'markise') { if (lr) { kasten(.13, .13, T - st, M.rahmen, x, H - .07, T / 2); kasten(.012, H * .78, T - st - .12, M.tuch, x, H - .13 - H * .39, T / 2); kasten(.04, .04, T - st - .08, M.rahmen, x, H - .13 - H * .78, T / 2); }
+          else { kasten(B - st * 2, .13, .13, M.rahmen, 0, H - .07, T - st / 2); kasten(B - st * 2 - .12, H * .78, .012, M.tuch, 0, H - .13 - H * .39, T - st / 2); kasten(B - st * 2 - .08, .04, .04, M.rahmen, 0, H - .13 - H * .78, T - st / 2); } return; }
+        if (lr) glaswand(.02, H, T - st, x, H / 2, T / 2, typ === 'schiebe' ? 4 : 2, true); else glaswand(B - st * 2, H, .02, 0, H / 2, T - st / 2, typ === 'schiebe' ? Math.max(3, Math.round(B / 1.1)) : 2, false); };
+      wand(li, 'l'); wand(re, 'r'); wand(fr, 'v');
+      if (z.markise !== 'ohne') { const yo = z.markise === 'auf' ? .36 : -.08; kasten(B - .2, .13, .16, M.rahmen, 0, Hb + yo + .02, .12);
+        if (z.aus > .02) { const len = (L - .3) * z.aus; const m = kasten(B - .25, .012, len, M.tuch, 0, 0, 0, true); m.rotation.x = a; m.position.set(0, Hb + yo - Math.sin(a) * (len / 2 + .1), Math.cos(a) * (len / 2 + .1)); } }
       if (z.heiz) kasten(.7, .09, .14, M.heiz, 0, Hb - .25, frei ? .2 : .1);
+    }
+    if (z.art === 'skyview') { kasten(.07, .24, T, M.rahmen, -B / 2 + .035, H + .12, T / 2); kasten(.07, .24, T, M.rahmen, B / 2 - .035, H + .12, T / 2); kasten(B, .24, .07, M.rahmen, 0, H + .12, T - .035); }
+    for (let i = 0; i < z.lsp; i++) { kasten(.13, .2, .13, M.topf, -B / 2 + .5 + (B - 1) * (z.lsp > 1 ? i / (z.lsp - 1) : .5), Hb - .2, (i % 2 ? T - .3 : .3)); }
+    {
     }
     if (z.mass) { masslinie(new THREE.Vector3(-B / 2, .05, T + .7), new THREE.Vector3(B / 2, .05, T + .7), de(B, 1) + ' m'); masslinie(new THREE.Vector3(B / 2 + .7, .05, 0), new THREE.Vector3(B / 2 + .7, .05, T), de(T, 1) + ' m'); masslinie(new THREE.Vector3(-B / 2 - .5, 0, T), new THREE.Vector3(-B / 2 - .5, H, T), de(H, 2) + ' m'); }
     ctl.target.set(0, H * .55, T * .5); warm.position.set(0, H - .2, T * .5);
@@ -157,7 +165,7 @@ function start() {
     const t = z.zeit, tag = Math.max(0, Math.sin((t - 6) / 14 * Math.PI)), nacht = t < 6.2 || t > 20.3;
     const az = (t - 13) / 7 * 1.25, hoehe = .12 + tag * 1.0;
     sonne.position.set(Math.sin(az) * 14, Math.sin(hoehe) * 16 + .5, Math.cos(az) * 9 + 6); sonne.target.position.set(0, 0, z.t / 2);
-    sonne.intensity = nacht ? 0 : .5 + tag * 2.3; sonne.color.setHex(tag < .45 ? 0xffc38a : 0xfff2d6); hemi.intensity = nacht ? .16 : .45 + tag * .75;
+    sonne.castShadow = z.schatten; sonne.intensity = nacht ? 0 : .5 + tag * 2.3; sonne.color.setHex(tag < .45 ? 0xffc38a : 0xfff2d6); hemi.intensity = nacht ? .16 : .45 + tag * .75;
     if (nacht) farbe.copy(NACHT); else farbe.copy(ABEND).lerp(TAG, Math.min(1, tag * 1.6));
     himmelMat.uniforms.unten.value.copy(farbe); himmelMat.uniforms.oben.value.copy(nacht ? NACHT : farbe).lerp(new THREE.Color(nacht ? 0x05080f : 0x3f86c9), nacht ? .6 : Math.min(1, tag * 1.2)); scene.background = null; scene.environmentIntensity = nacht ? .08 : .35 + tag * .65; M.rasen.color.setHex(nacht ? 0x1c2a22 : 0x7f9a6a);
     const an = nacht || tag < .35; warm.intensity = z.led && an ? 14 : 0; M.led.emissiveIntensity = z.led && an ? 3 : .4; M.heiz.emissiveIntensity = z.heiz && an ? 1.6 : 0;
@@ -170,16 +178,20 @@ function start() {
   function neu() { const z = lies(); anzeigen(z); baue(z); licht(z); }
   form.addEventListener('input', neu); form.addEventListener('change', neu);
   $('[data-zeit]').addEventListener('input', neu);
-  $('[data-masse]').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); neu(); });
+  ['[data-masse]', '[data-schatten]'].forEach(q => $(q).addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); neu(); }));
+  $('[data-nacht]').addEventListener('click', e => { const b = e.currentTarget, an = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', an ? 'true' : 'false'); $('[data-zeit]').value = an ? 21.75 : 13; neu(); });
   window.addEventListener('resize', groesse); if (window.ResizeObserver) new ResizeObserver(groesse).observe(buehne);
   groesse(); neu(); zeig(0); bild(); knoepfe(renderer);
 
   function knoepfe(r) {
-    $('[data-merken]').addEventListener('click', e => { try { const z = lies(); delete z.zeit; delete z.mass; localStorage.setItem('w13-konf', JSON.stringify(z)); e.currentTarget.textContent = 'Gemerkt'; } catch (er) {} });
+    $('[data-fotos]').addEventListener('change', e => { fotos = []; const vor = $('[data-fotovorschau]'); vor.textContent = '';
+      Array.from(e.target.files).slice(0, 3).forEach(f => { if (!/^image\/(png|jpeg)$/.test(f.type)) return; const u = URL.createObjectURL(f), im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'), q = Math.min(1, 520 / im.width); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', .72); fotos.push(d); const v = new Image(); v.src = d; v.alt = 'Baustellenbild'; vor.appendChild(v); URL.revokeObjectURL(u); anzeigen(lies()); }; im.src = u; }); });
+    $('[data-merken]').addEventListener('click', e => { try { const z = lies(); delete z.zeit; delete z.mass; delete z.schatten; localStorage.setItem('w13-konf2', JSON.stringify(z)); e.currentTarget.textContent = 'Gemerkt'; } catch (er) {} });
     form.addEventListener('submit', e => { e.preventDefault(); const z = lies(); let foto = '';
       if (r) { try { r.render(scene, cam); const c = document.createElement('canvas'), q = canvas.height / canvas.width; c.width = 720; c.height = Math.round(720 * q); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); foto = c.toDataURL('image/jpeg', .8); } catch (er) {} }
-      const MAP = { terrasse: 'lamelle', lamelle: 'lamelle', carport: 'carport', winter: 'winter' };
-      try { sessionStorage.setItem('w13-plan', JSON.stringify({ text: text(z).join('. ') + '. Dachfläche rund ' + de(z.b * z.t, 1) + ' m².', art: MAP[z.art], bild: foto })); } catch (er) {}
+      const MAP = { terrasse: 'lamelle', skyview: 'lamelle', lamelle: 'lamelle', carport: 'carport', winter: 'winter' };
+      try { sessionStorage.setItem('w13-plan', JSON.stringify({ text: text(z).join('. ') + '. Dachfläche rund ' + de(z.b * z.t, 1) + ' m².', art: MAP[z.art], bild: foto, fotos: fotos })); } catch (er) {}
       if (window.w13Wechsel) window.w13Wechsel('kontakt.html'); else window.location.href = 'kontakt.html'; });
   }
 }
