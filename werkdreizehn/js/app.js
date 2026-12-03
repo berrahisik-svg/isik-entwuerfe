@@ -189,9 +189,14 @@
       if(plan){ var u=$('[data-uebernahme]'); u.hidden=false; u.textContent='Aus dem Konfigurator übernommen: '+plan.text; form.text.value=plan.text; if(plan.bild&&/^data:image\/jpeg/.test(plan.bild)){ var pb=$('[data-planbild]'); pb.src=plan.bild; pb.hidden=false; } if(plan.fotos&&plan.fotos.length){ var pf=document.createElement('div'); pf.className='planfotos breit'; plan.fotos.slice(0,3).forEach(function(d){ if(/^data:image\/jpeg/.test(d)){ var i=new Image(); i.src=d; i.alt='Baustellenbild'; pf.appendChild(i); } }); u.parentNode.insertBefore(pf,u.nextSibling.nextSibling); }
         var MAP={lamelle:'Terrassendach',glas:'Glasdach',carport:'Carport',winter:'Wintergarten'}; if(MAP[plan.art]) form.art.value=MAP[plan.art]; }
     }catch(er){}
-    form.addEventListener('submit',function(e){ e.preventDefault(); var m=$('[data-meldung]'); m.hidden=false;
-      if(!form.checkValidity()){ m.textContent='Bitte Name, E-Mail und die Zustimmung zum Datenschutz ausfüllen.'; var f=$(':invalid',form); if(f) f.focus(); return; }
-      m.textContent='Entwurf: Das Formular ist noch nicht mit dem Postfach verbunden, es wurde nichts gesendet. Bitte schreiben Sie an info@werkdreizehn.de.'; });
+    form.addEventListener('submit',function(e){ var m=$('[data-meldung]'); m.hidden=false;
+      if(!form.checkValidity()){ e.preventDefault(); m.textContent='Bitte Name, E-Mail und die Zustimmung zum Datenschutz ausfüllen.'; var f=$(':invalid',form); if(f) f.focus(); return; }
+      try{ var p=JSON.parse(sessionStorage.getItem('w13-plan')||'null'), kd=$('[data-konfdatei]');
+        if(p&&kd&&W.DataTransfer){ var dt=new DataTransfer(), liste=[]; if(p.bild) liste.push(p.bild); (p.fotos||[]).slice(0,3).forEach(function(x){ liste.push(x); });
+          liste.forEach(function(u,i){ if(!/^data:image\/jpeg;base64,/.test(u)) return; var b=atob(u.split(',')[1]), a=new Uint8Array(b.length); for(var k=0;k<b.length;k++) a[k]=b.charCodeAt(k); dt.items.add(new File([a],(i===0&&p.bild?'konfiguration':'baustelle-'+i)+'.jpg',{type:'image/jpeg'})); });
+          if(dt.files.length) kd.files=dt.files; }
+      }catch(er){}
+      form.querySelector('button[type=submit]').disabled=true; m.textContent='Ihre Anfrage wird gesendet …'; });
   }
 
   if(!anim) return;

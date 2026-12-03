@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://werkdreizehn.de/sitemap.xml
