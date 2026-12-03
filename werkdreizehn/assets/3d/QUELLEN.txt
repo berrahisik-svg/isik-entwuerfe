@@ -1,0 +1,2 @@
+Texturen, Himmel und 3D-Modelle in diesem Ordner stammen von Poly Haven (polyhaven.com), Lizenz CC0 (frei nutzbar, keine Namensnennung nötig):
+wood_floor_deck, painted_plaster_wall, large_red_bricks, leafy_grass, brick_pavement_02, kloofendal_48d_partly_cloudy_puresky (HDRI), outdoor_table_chair_set_01, potted_plant_04, covered_car.

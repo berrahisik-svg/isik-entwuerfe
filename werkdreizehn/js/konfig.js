@@ -1,6 +1,8 @@
 /* werkdreizehn: 3D-Konfigurator. Eigene Umsetzung mit three.js (lokal), ohne fremden Dienst. */
 import * as THREE from './lib/three.module.min.js';
 import { OrbitControls } from './lib/OrbitControls.js';
+import { RGBELoader } from './lib/RGBELoader.js';
+import { GLTFLoader } from './lib/GLTFLoader.js';
 
 const app = document.querySelector('[data-konf-app]');
 if (app) start();
@@ -66,7 +68,7 @@ function start() {
   const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI / 2 - .04; ctl.minDistance = 4; ctl.maxDistance = 24; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
   canvas.addEventListener('pointerdown', () => { ctl.autoRotate = false; app.classList.add('beruehrt'); }, { once: true });
   const hemi = new THREE.HemisphereLight(0xdfeeff, 0x8a7a66, 1.1); scene.add(hemi);
-  const sonne = new THREE.DirectionalLight(0xfff2d6, 2.4); sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048);
+  const sonne = new THREE.DirectionalLight(0xfff2d6, 2.4); sonne.castShadow = true; sonne.shadow.mapSize.set(window.matchMedia('(max-width:900px)').matches ? 2048 : 4096, window.matchMedia('(max-width:900px)').matches ? 2048 : 4096);
   Object.assign(sonne.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 }); sonne.shadow.bias = -.0004; scene.add(sonne); scene.add(sonne.target);
   const warm = new THREE.PointLight(0xffc98a, 0, 12, 1.6); scene.add(warm);
   sonne.shadow.radius = 5; sonne.shadow.normalBias = .03;
@@ -77,7 +79,18 @@ function start() {
   const himmel = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), himmelMat); scene.add(himmel);
   const pmrem = new THREE.PMREMGenerator(renderer), umw = new THREE.Scene(); umw.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), himmelMat.clone()));
   const bodenU = new THREE.Mesh(new THREE.CircleGeometry(60, 24), new THREE.MeshBasicMaterial({ color: 0x8a8272 })); bodenU.rotation.x = -Math.PI / 2; bodenU.position.y = -1; umw.add(bodenU);
-  scene.environment = pmrem.fromScene(umw, .04).texture;
+  const gradEnv = pmrem.fromScene(umw, .04).texture; scene.environment = gradEnv; let hdrTex = null, hdrEnv = null; const MOD = {};
+  /* Echte Materialien, echter Himmel und Modelle (Poly Haven, CC0), lokal unter assets/3d */
+  const TL = new THREE.TextureLoader(), maxA = renderer.capabilities.getMaxAnisotropy();
+  const tex = (n, srgb) => { const t = TL.load('assets/3d/' + n + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, maxA); return t; };
+  const stoff = (m, n, r) => { m.map = tex(n + '-d', true); m.normalMap = tex(n + '-n'); m.map.repeat.set(r, r); m.normalMap.repeat.set(r, r); m.color.setHex(0xffffff); m.needsUpdate = true; };
+  const wdh = (m, x, y) => { if (m.map) m.map.repeat.set(x, y); if (m.normalMap) m.normalMap.repeat.set(x, y); };
+  new RGBELoader().load('assets/3d/himmel.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; hdrTex = t; hdrEnv = pmrem.fromEquirectangular(t).texture; licht(lies()); });
+  const GL = new GLTFLoader(); ['tischset', 'pflanze2', 'auto'].forEach(n => GL.load('assets/3d/' + n + '/modell.gltf', g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.keep = true; } }); MOD[n] = g.scene; neu(); }));
+  const kiste = new THREE.Box3(), mass3 = new THREE.Vector3(), mitte3 = new THREE.Vector3();
+  function setz(vorlage, x, zz, ziel, modus) { const c = vorlage.clone(true); kiste.setFromObject(c); kiste.getSize(mass3);
+    if (modus === 'h') c.scale.setScalar(ziel / mass3.y); if (modus === 'l') { if (mass3.x > mass3.z) c.rotation.y = Math.PI / 2; c.scale.setScalar(ziel / Math.max(mass3.x, mass3.z)); }
+    c.updateMatrixWorld(true); kiste.setFromObject(c); kiste.getCenter(mitte3); c.position.set(x - mitte3.x, .035 - kiste.min.y, zz - mitte3.z); gruppe.add(c); return c; }
 
   function leinwand(w, h, mal) { const c = document.createElement('canvas'); c.width = w; c.height = h; mal(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
   const texHolz = leinwand(256, 256, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#b89472', '#ac8866', '#c09c7a', '#a88462'][i % 4]; g.fillRect(0, i * 32, w, 31); g.fillStyle = 'rgba(60,40,25,.35)'; g.fillRect(0, i * 32 + 31, w, 1); g.fillRect((i * 97) % w, i * 32, 1, 31); } });
@@ -94,6 +107,7 @@ function start() {
     dachz: new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: .85 }), schneeM: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), stamm: new THREE.MeshStandardMaterial({ color: 0x5b4636, roughness: 1 }),
     linie: new THREE.LineBasicMaterial({ color: 0xF4B81C })
   };
+  stoff(M.boden, 'deck', 3); stoff(M.putz, 'putz', 2); stoff(M.klinker, 'klinker', 2); stoff(M.rasen, 'rasen', 30); M.pflaster = new THREE.MeshStandardMaterial({ roughness: .9 }); stoff(M.pflaster, 'pflaster', 3); const rasenMap = M.rasen.map; M.boden.normalScale.set(1.3, 1.3); M.boden.color.setHex(0xd6cabb); M.putz.roughness = 1;
   const rasen = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), M.rasen); rasen.rotation.x = -Math.PI / 2; rasen.position.y = -.03; rasen.receiveShadow = true; scene.add(rasen);
   const gruppe = new THREE.Group(); scene.add(gruppe);
   /* Wetter in der Szene: Regen als Striche, Schnee als Flocken. Unter dem Dach bleibt es trocken. */
@@ -127,13 +141,13 @@ function start() {
     const el = document.createElement('span'); el.textContent = txt; massEl.appendChild(el); marken.push({ el, p: a.clone().add(b).multiplyScalar(.5) }); }
 
   function baue(z) {
-    gruppe.traverse(o => { if (o.geometry) o.geometry.dispose(); }); gruppe.clear(); massEl.textContent = ''; marken = [];
+    gruppe.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); }); gruppe.clear(); massEl.textContent = ''; marken = [];
     const B = z.b, T = z.t, frei = z.art === 'carport' || z.aufbau === 'frei', flach = z.art === 'lamelle' || z.art === 'carport' || z.art === 'skyview';
     const Hb = z.h, H = Math.max(1.85, flach ? Hb - .04 : Hb - Math.tan(z.neigung * Math.PI / 180) * T), a = Math.atan2(Hb - H, T), L = Math.hypot(T, Hb - H), st = .11;
     M.rahmen.color.setHex(FARBE[z.farbe][1]);
-    const terr = new THREE.Mesh(new THREE.BoxGeometry(B + 2.4, .06, T + 2), z.art === 'carport' ? new THREE.MeshStandardMaterial({ color: 0x9a9a98, roughness: .95 }) : M.boden); terr.position.set(0, 0, T / 2 + .3); terr.receiveShadow = true; gruppe.add(terr);
+    const terr = new THREE.Mesh(new THREE.BoxGeometry(B + 2.4, .06, T + 2), z.art === 'carport' ? M.pflaster : M.boden); wdh(M.boden, (B + 2.4) / 2.2, (T + 2) / 2.2); wdh(M.pflaster, (B + 2.4) / 1.6, (T + 2) / 1.6); terr.position.set(0, 0, T / 2 + .3); terr.receiveShadow = true; gruppe.add(terr);
     if (!frei) { const wh = Math.max(3.3, Hb + .7);
-      kasten(B + 3.4, wh, .3, z.fassade === 'klinker' ? M.klinker : M.putz, 0, wh / 2, -.15); if (z.fassade === 'klinker') texKlinker.repeat.set((B + 3.4) / 1.0, wh / .5);
+      kasten(B + 3.4, wh, .3, z.fassade === 'klinker' ? M.klinker : M.putz, 0, wh / 2, -.15); wdh(M.putz, (B + 3.4) / 2.4, wh / 2.4); wdh(M.klinker, (B + 3.4) / 1.5, wh / 1.5);
       const fb = Math.min(B * .5, 2.6); kasten(fb, 2.1, .06, M.fenster, 0, 1.08, .01, false); kasten(fb + .12, .08, .1, M.rahmen, 0, 2.17, .02);
       kasten(.07, 2.1, .09, M.rahmen, -fb / 2, 1.08, .02); kasten(.07, 2.1, .09, M.rahmen, fb / 2, 1.08, .02); kasten(.06, 2.1, .09, M.rahmen, 0, 1.08, .02);
       kasten(B + 3.44, .32, .34, M.sockel, 0, .16, -.15);
@@ -144,11 +158,11 @@ function start() {
     for (let i = 0; i < n; i++) { const x = -B / 2 + st / 2 + (B - st) * i / (n - 1); kasten(st, H, st, M.rahmen, x, H / 2, T - st / 2); if (frei) kasten(st, Hb, st, M.rahmen, x, Hb / 2, st / 2); }
     kasten(B, .17, st, M.rahmen, 0, H + .085, T - st / 2); kasten(B + .04, .1, .09, M.rahmen, 0, H + .1, T + .03);
     for (let i = 0; i < n; i++) { const x = -B / 2 + st / 2 + (B - st) * i / (n - 1); kasten(st + .08, .015, st + .08, M.rahmen, x, .038, T - st / 2, false); }
-    const kuebel = (x, zz, hh) => { kasten(.5, .5, .5, M.topf, x, .28, zz); const g = new THREE.Mesh(new THREE.SphereGeometry(hh, 12, 10), M.gruen); g.position.set(x, .55 + hh * .8, zz); g.scale.y = 1.25; g.castShadow = true; gruppe.add(g); };
-    if (z.art === 'carport') { const car = (x) => { kasten(1.8, .55, 4.3, M.auto, x, .62, T / 2); kasten(1.6, .5, 2.2, M.fenster, x, 1.12, T / 2 - .2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .24, 20), M.reifen); r.rotation.z = Math.PI / 2; r.position.set(x + q[0] * .86, .33, T / 2 + q[1] * 1.35); r.castShadow = true; gruppe.add(r); }); };
+    const kuebel = (x, zz, hh) => { if (MOD.pflanze2) { setz(MOD.pflanze2, x, zz, 1.3, 'h'); return; } kasten(.5, .5, .5, M.topf, x, .28, zz); const g = new THREE.Mesh(new THREE.SphereGeometry(hh, 12, 10), M.gruen); g.position.set(x, .55 + hh * .8, zz); g.scale.y = 1.25; g.castShadow = true; gruppe.add(g); };
+    if (z.art === 'carport') { const car = (x) => { if (MOD.auto) { setz(MOD.auto, x, T / 2, 4.5, 'l'); return; } kasten(1.8, .55, 4.3, M.auto, x, .62, T / 2); kasten(1.6, .5, 2.2, M.fenster, x, 1.12, T / 2 - .2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const r = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .24, 20), M.reifen); r.rotation.z = Math.PI / 2; r.position.set(x + q[0] * .86, .33, T / 2 + q[1] * 1.35); r.castShadow = true; gruppe.add(r); }); };
       if (T >= 4.6) { if (B >= 5.4) { car(-B / 4); car(B / 4); } else car(0); } }
     else { kuebel(-B / 2 - .65, T + .2, .34); kuebel(B / 2 + .65, T + .2, .3);
-      if (B >= 3 && T >= 2.6) { const tz = T * .55; kasten(1.6, .05, .9, M.holz, 0, .74, tz); [[-.7, -.35], [.7, -.35], [-.7, .35], [.7, .35]].forEach(q => kasten(.06, .72, .06, M.topf, q[0], .37, tz + q[1]));
+      if (B >= 3 && T >= 2.6 && MOD.tischset) { setz(MOD.tischset, 0, T * .55, 0, ''); } else if (B >= 3 && T >= 2.6) { const tz = T * .55; kasten(1.6, .05, .9, M.holz, 0, .74, tz); [[-.7, -.35], [.7, -.35], [-.7, .35], [.7, .35]].forEach(q => kasten(.06, .72, .06, M.topf, q[0], .37, tz + q[1]));
         [[-.45, -.85], [.45, -.85], [-.45, .85], [.45, .85]].forEach(q => { kasten(.46, .06, .46, M.moebel, q[0], .45, tz + q[1]); kasten(.46, .5, .05, M.moebel, q[0], .72, tz + q[1] + Math.sign(q[1]) * .22); kasten(.4, .42, .4, M.topf, q[0], .22, tz + q[1], false); }); } }
     for (let i = -3; i <= 3; i++) { const g = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), M.gruen); g.position.set(i * 2.6 + (i % 2) * .4, .7, T + 7 + (i % 2)); g.scale.set(1.3, 1, 1); g.castShadow = true; gruppe.add(g); } kasten(B, .17, .07, M.rahmen, 0, Hb + .085, frei ? st / 2 : .035);
     const yM = (H + Hb) / 2 + .17;
@@ -193,8 +207,9 @@ function start() {
     if (nacht) farbe.copy(NACHT); else farbe.copy(ABEND).lerp(TAG, Math.min(1, tag * 1.6));
     himmelMat.uniforms.unten.value.copy(farbe); himmelMat.uniforms.oben.value.copy(nacht ? NACHT : farbe).lerp(new THREE.Color(nacht ? 0x05080f : 0x3f86c9), nacht ? .6 : Math.min(1, tag * 1.2)); scene.background = null; scene.environmentIntensity = nacht ? .08 : .35 + tag * .65; M.rasen.color.setHex(nacht ? 0x1c2a22 : 0x7f9a6a);
     if (wetter !== 'sonne' && !nacht) { const rg = wetter === 'regen'; himmelMat.uniforms.unten.value.setHex(rg ? 0x9ba8b4 : 0xd9e0e6); himmelMat.uniforms.oben.value.setHex(rg ? 0x55636f : 0xa7b3be); sonne.intensity *= .3; scene.environmentIntensity *= .7; }
-    M.rasen.color.setHex(nacht ? 0x1c2a22 : wetter === 'schnee' ? 0xe9eef2 : wetter === 'regen' ? 0x6c8a5e : 0x7f9a6a); M.boden.roughness = wetter === 'regen' ? .28 : .9; M.boden.metalness = wetter === 'regen' ? .25 : 0;
+    M.rasen.color.setHex(nacht ? 0x3a463d : wetter === 'schnee' ? 0xe9eef2 : wetter === 'regen' ? 0x86a86c : 0x9cc878); { const rm = wetter === 'schnee' && !nacht ? null : rasenMap; if (M.rasen.map !== rm) { M.rasen.map = rm; M.rasen.needsUpdate = true; } } M.boden.roughness = wetter === 'regen' ? .28 : .9; M.boden.metalness = wetter === 'regen' ? .25 : 0;
     scene.fog.color.copy(himmelMat.uniforms.unten.value); scene.fog.near = wetter === 'sonne' ? 24 : 12; scene.fog.far = wetter === 'sonne' ? 80 : 46;
+    { const echt = !!hdrTex && wetter === 'sonne' && !nacht; scene.background = null; himmel.visible = true; scene.environment = echt ? hdrEnv : gradEnv; if (echt) { scene.fog.color.setHex(tag < .45 ? 0xd9b9a0 : 0xcfdde8); scene.environmentIntensity = .25 + tag * .85; } }
     M.fenster.emissive.setHex(0xffd9a0); M.fenster.emissiveIntensity = nacht ? .55 : 0;
     const an = nacht || tag < .35; warm.intensity = z.led && an ? 14 : 0; M.led.emissiveIntensity = z.led && an ? 3 : .4; M.heiz.emissiveIntensity = z.heiz && an ? 1.6 : 0;
   }
