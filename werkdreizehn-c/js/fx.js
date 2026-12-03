@@ -323,12 +323,29 @@
       gl.uniform2f(u.uRes,f.w,f.h); gl.uniform1f(u.uTime,f.clock); gl.uniform3f(u.uBg,bg[0],bg[1],bg[2]); gl.uniform3f(u.uWolke,w[0],w[1],w[2]); });
   }
 
+  /* 6) Lamellenfeld (eigener Shader, Variante C): Lamellen öffnen sich in Wellen und unter dem Mauszeiger, Licht fällt durch */
+  var LAMF_FRAG=PREC+'uniform vec2 uRes,uMaus;uniform float uTime,uN,uAn,uGrund;uniform vec3 uLam,uLicht;'+
+  'void main(){vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;float y=uv.y-uv.x*.07;float id=floor(y*uN),f=fract(y*uN);'+
+  'float dm=length((uv-uMaus)*vec2(asp,1.));float welle=.5+.5*sin(uTime*.55+id*.5+uv.x*3.+sin(uTime*.21+id)*.8);'+
+  'float open=uGrund*welle*welle;open=max(open,uAn*smoothstep(.42,.02,dm));'+
+  'float w=mix(.985,.42,open);float t=(f-.5)/w+.5;float in_=step(abs(f-.5),w*.5);'+
+  'vec3 lam=uLam*(1.-.16*open)+vec3(.05)*open*(1.-t);lam*=1.-.22*smoothstep(.0,.12,t)*0.-.18*(1.-smoothstep(.0,.1,t));'+
+  'vec3 licht=uLicht*(.9+.1*sin(uv.x*40.+uTime));gl_FragColor=vec4(mix(licht,lam,in_),1.);}';
+  var LAMF={ink:['#0B1524','#F4B81C',.2],navy:['#12213A','#F4B81C',.3],paper:['#F3F5F6','#F4B81C',.26],sky:['#D9E3EA','#FFFFFF',.34],sun:['#F4B81C','#FFFFFF',.34]};
+  function lamf(host){
+    var o=LAMF[host.getAttribute('data-lamf')]||LAMF.ink, a=hex(o[0]), b=hex(o[1]);
+    new Field(host,LAMF_FRAG,2,function(){},function(f,dt){ var gl=f.gl,u=f.u; f.clock=(f.clock+dt)%4096; f.pointer(dt);
+      gl.uniform2f(u.uRes,f.w,f.h); gl.uniform1f(u.uTime,f.clock); gl.uniform2f(u.uMaus,f.px,1-f.py); gl.uniform1f(u.uAn,clamp(f.on,0,1)*.95);
+      gl.uniform1f(u.uN,clamp(Math.round(f.h/f.dpr/44),5,40)); gl.uniform1f(u.uGrund,o[2]); gl.uniform3f(u.uLam,a[0],a[1],a[2]); gl.uniform3f(u.uLicht,b[0],b[1],b[2]); });
+  }
+
   /* ---------- Start ---------- */
   W.w13Fx={ veil:function(){ return anim?makeVeil():null; } };
   function start(){
     $$('.gl[data-heat]').forEach(heat);
     $$('.gl[data-iso]').forEach(iso);
     $$('.gl[data-wolken]').forEach(wolken);
+    $$('.gl[data-lamf]').forEach(lamf);
     if(anim&&!touch&&W.matchMedia&&W.matchMedia('(hover:hover) and (pointer:fine)').matches){
       var figs=$$('[data-liquid]'); if(figs.length) liquid(figs);
     }

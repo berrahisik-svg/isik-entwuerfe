@@ -212,6 +212,7 @@
       el.addEventListener('pointerenter',function(){ zt.textContent=el.getAttribute('data-zeiger'); gsap.to(zg,{scale:1,opacity:1,duration:.45,ease:'expo.out'}); });
       el.addEventListener('pointerleave',function(){ gsap.to(zg,{scale:0,opacity:0,duration:.3}); });
     });
+    W.addEventListener('scroll',function(){ gsap.to(zg,{scale:0,opacity:0,duration:.25,overwrite:true}); },{passive:true});
     $$('[data-liste] a').forEach(function(a){
       a.addEventListener('pointerenter',function(){ swi.src='assets/img/'+a.getAttribute('data-bild')+'-k.webp'; sw.classList.add('an'); });
       a.addEventListener('pointerleave',function(){ sw.classList.remove('an'); });

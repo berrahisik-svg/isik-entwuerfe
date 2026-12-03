@@ -383,3 +383,9 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .menue-liste{min-width:0}
 .menue-liste a{font-size:clamp(1.6rem,min(5.6vh,8.4vw),4.6rem);flex-wrap:wrap;column-gap:.5em;row-gap:0}
 @media(max-width:860px){.menue{grid-template-columns:minmax(0,1fr)}.menue-liste a{width:auto}.menue-liste a small{font-size:.9rem}}
+
+/* Variante C: Bild hinter Lamellen beim Überfahren */
+@property --lo{syntax:"<percentage>";inherits:false;initial-value:7.7%}
+[data-kipp] img{-webkit-mask-image:repeating-linear-gradient(176deg,#000 0 var(--lo),transparent var(--lo) 7.7%);mask-image:repeating-linear-gradient(176deg,#000 0 var(--lo),transparent var(--lo) 7.7%);transition:--lo .7s var(--aus),transform 1s var(--aus)}
+@media(hover:hover){[data-kipp]:hover img{--lo:4.6%;transform:scale(1.08)}}
+[data-kipp]{background:var(--sun)}
