@@ -430,3 +430,7 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .konf[data-art=carport] .nur-haus{display:none}
 .planbild{width:min(100%,520px);height:auto}
 @media(max-width:900px){.konf{grid-template-columns:1fr;height:auto;min-height:0}.konf-buehne{height:52svh;min-height:300px;position:sticky;top:0;z-index:2}.konf-tafel{grid-template-rows:auto auto auto}.konf-panes{overflow:visible}.konf-fuss{position:sticky;bottom:0;z-index:3}.konf-tipp{font-size:.8rem}.opt.drei{grid-template-columns:1fr}}
+
+.menue-liste a svg{width:.62em;height:.62em;color:var(--sun);flex:none;align-self:center}
+.reihen.klein .reihe h3{font-size:clamp(1.3rem,2.3vw,2.3rem);overflow-wrap:anywhere}
+.reihen.klein{gap:clamp(18px,2vw,32px)}
