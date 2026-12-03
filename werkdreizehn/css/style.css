@@ -353,3 +353,28 @@ html:not(.anim) .spur-wrap,.touch .spur-wrap{overflow-x:auto;-webkit-overflow-sc
 .kein-auftakt.anim .held-fuss,.kein-auftakt.anim .held-sub,.von-nav.anim .held-fuss,.von-nav.anim .held-sub{transition-delay:.6s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .weiter .riese{font-size:clamp(2.2rem,9.4vw,12rem)}
+
+/* Zeitleiste: ein Tag vom Gespräch bis zur Montage */
+.tag{position:relative;color:var(--paper);background:var(--ink)}
+.tag-himmel,.tag-buehne{display:none}
+.tag-boden{padding:clamp(60px,8vw,120px) var(--pad);display:grid;gap:clamp(30px,4vw,60px)}
+.tag-text .lead{margin-top:.5em;max-width:36ch}
+.anim .tag{height:100vh;height:100svh;overflow:hidden}
+.anim .tag-himmel{display:block;position:absolute;inset:0;background:#D9E3EA}
+.anim .tag-buehne{display:block;position:absolute;left:0;right:0;top:9%;height:52%}
+.tag-buehne svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.tag-punkt{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--ink);transition:transform .4s var(--aus),background-color .3s;clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
+.tag-punkt span{position:absolute;left:50%;top:26px;transform:translateX(-50%);font-family:var(--d);font-weight:700;color:var(--ink);white-space:nowrap;font-size:clamp(.8rem,1.2vw,1.1rem);opacity:.45;transition:opacity .3s}
+.tag-punkt.an{transform:scale(1.5)}.tag-punkt.an span{opacity:1}
+.tag-sonne{position:absolute;width:clamp(54px,7vw,112px);aspect-ratio:1;border-radius:50%;background:var(--sun);transform:translate(-50%,-50%);box-shadow:0 0 0 clamp(8px,1.2vw,18px) rgba(244,184,28,.28)}
+.anim .tag-boden{position:absolute;left:0;right:0;bottom:0;height:39%;background:var(--ink);padding:0;display:block}
+.anim .tag-text{position:absolute;left:var(--pad);right:var(--pad);top:clamp(18px,4vh,46px);opacity:0;transform:translateY(24px);transition:opacity .45s,transform .6s var(--aus)}
+.anim .tag-text.an{opacity:1;transform:none}
+@media(max-width:700px){.tag-punkt span{display:none}.anim .tag-buehne{top:12%;height:44%}.anim .tag-boden{height:44%}}
+/* Variante B */
+.var-b.anim .blende{display:flex}
+.var-b.anim .decke{display:none!important}
+.var-b.von-nav .blende b,.var-b.geht .blende b{display:none}
+.var-b.geht .blende i{transform:scaleY(1)!important;transition-duration:.5s;transition-delay:0s!important}
+[data-kipp] img{transition:transform 1s var(--aus)}
+@media(hover:hover){[data-kipp]:hover img{transform:scale(1.08) rotate(-.6deg)}}

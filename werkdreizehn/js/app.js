@@ -28,7 +28,7 @@
   });
 
   /* ---------- Seitenwechsel: Halbton-Schleier (Originkit swirl-flow) ---------- */
-  var fxv=(anim&&W.w13Fx)?W.w13Fx.veil():null, geht=false;
+  var varB=d.classList.contains('var-b'), fxv=(anim&&W.w13Fx&&!varB)?W.w13Fx.veil():null, geht=false;
   function frei(){ d.classList.add('frei'); }
   if(vonNav){
     if(fxv){ fxv.set(1); requestAnimationFrame(function(){ requestAnimationFrame(function(){ frei(); fxv.run(1,0,.95); }); }); }
@@ -38,7 +38,7 @@
     if(geht) return; geht=true;
     try{ sessionStorage.setItem('w13-nav','1'); }catch(e){}
     var los=function(){ W.location.href=ziel; };
-    if(fxv){ if(lenis) lenis.stop(); fxv.run(0,1,.6,los); } else los();
+    if(fxv){ if(lenis) lenis.stop(); fxv.run(0,1,.6,los); } else if(varB&&anim){ d.classList.add('geht'); setTimeout(los,560); } else los();
   }
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a[href]'):null;
@@ -48,7 +48,7 @@
     if(a.pathname===W.location.pathname&&a.hash){ return; }
     e.preventDefault(); wechsel(a.href);
   });
-  W.addEventListener('pageshow',function(ev){ if(ev.persisted){ geht=false; if(fxv) fxv.off(); try{ sessionStorage.removeItem('w13-nav'); }catch(e){} if(lenis) lenis.start(); } });
+  W.addEventListener('pageshow',function(ev){ if(ev.persisted){ geht=false; d.classList.remove('geht'); if(fxv) fxv.off(); try{ sessionStorage.removeItem('w13-nav'); }catch(e){} if(lenis) lenis.start(); } });
 
   /* ---------- Kopfzeile: Farbe nach Fläche, ausblenden beim Runterscrollen ---------- */
   var kopf=$('#kopf'), letztY=0, HELL={paper:1,sky:1,snow:1,sun:1}, warte=false;
@@ -250,6 +250,15 @@
   $$('[data-lam]').forEach(function(l){
     gsap.to($$('.lam-reihe i',l),{scaleY:.07,ease:'none',stagger:.04,scrollTrigger:{trigger:l,start:'top 78%',end:'center 42%',scrub:.6}});
     gsap.fromTo($('img',l),{scale:1.2},{scale:1,ease:'none',scrollTrigger:{trigger:l,start:'top bottom',end:'bottom top',scrub:true}});
+  });
+
+  $$('[data-tag]').forEach(function(t){
+    var sun=$('.tag-sonne',t), ps=$$('.tag-punkt',t), tx=$$('.tag-text',t), sky=$('.tag-himmel',t), P=[.08,.29,.5,.71,.92];
+    var pos=function(el,p){ el.style.left=(6+88*p)+'%'; el.style.top=((260-768*p*(1-p))/4.2)+'%'; };
+    var setze=function(p){ pos(sun,p); var a=0; P.forEach(function(v,i){ if(p>=v-.07) a=i; }); ps.forEach(function(x,i){ x.classList.toggle('an',i<=a); }); tx.forEach(function(x,i){ x.classList.toggle('an',i===a); }); };
+    ps.forEach(function(x,i){ pos(x,P[i]); }); setze(.04);
+    var tl=gsap.timeline({scrollTrigger:{trigger:t,start:'top top',end:'+=2800',pin:true,scrub:.4,onUpdate:function(st){ setze(.04+st.progress*.92); }}});
+    tl.to(sky,{backgroundColor:'#8FC1E6',duration:1,ease:'none'}).to(sky,{backgroundColor:'#EE9C6C',duration:1,ease:'none'}).to(sky,{backgroundColor:'#7C93A8',duration:.5,ease:'none'});
   });
 
   $$('[data-zeichnen]').forEach(function(p){ var L=p.getTotalLength(); p.style.strokeDasharray=L; p.style.strokeDashoffset=L;

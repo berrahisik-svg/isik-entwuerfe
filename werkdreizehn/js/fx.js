@@ -309,11 +309,26 @@
     W.addEventListener('resize',function(){ if(cur){ c.classList.remove('is-on'); cur=null; hover=false; } });
   }
 
+
+  /* 5) Wolkenhimmel (eigener Shader, Variante B) */
+  var WOLKEN_FRAG=PREC+'uniform vec2 uRes;uniform float uTime;uniform vec3 uBg,uWolke;'+
+  'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
+  'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}'+
+  'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(17.,9.);a*=.5;}return s;}'+
+  'void main(){vec2 uv=gl_FragCoord.xy/uRes.y;vec2 p=uv*vec2(1.3,2.1)+vec2(uTime*.035,0.);float d=fbm(p+fbm(p*1.7-vec2(uTime*.02,0.))*.6);float c=smoothstep(.46,.74,d);float sh=smoothstep(.45,.85,fbm(p+vec2(.07,-.1)));vec3 col=mix(uBg,uWolke,c);col=mix(col,uBg,c*(1.-sh)*.4);gl_FragColor=vec4(col,1.);}';
+  var WOLKEN={ink:['#0B1524','#1b3152'],navy:['#12213A','#2a426a'],paper:['#F3F5F6','#dbe6ee'],sky:['#D9E3EA','#f6f9fb'],sun:['#F4B81C','#f9d466']};
+  function wolken(host){
+    var o=WOLKEN[host.getAttribute('data-wolken')]||WOLKEN.ink, bg=hex(o[0]), w=hex(o[1]);
+    new Field(host,WOLKEN_FRAG,1.5,function(){},function(f,dt){ var gl=f.gl,u=f.u; f.clock=(f.clock+dt)%4096;
+      gl.uniform2f(u.uRes,f.w,f.h); gl.uniform1f(u.uTime,f.clock); gl.uniform3f(u.uBg,bg[0],bg[1],bg[2]); gl.uniform3f(u.uWolke,w[0],w[1],w[2]); });
+  }
+
   /* ---------- Start ---------- */
   W.w13Fx={ veil:function(){ return anim?makeVeil():null; } };
   function start(){
     $$('.gl[data-heat]').forEach(heat);
     $$('.gl[data-iso]').forEach(iso);
+    $$('.gl[data-wolken]').forEach(wolken);
     if(anim&&!touch&&W.matchMedia&&W.matchMedia('(hover:hover) and (pointer:fine)').matches){
       var figs=$$('[data-liquid]'); if(figs.length) liquid(figs);
     }
