@@ -40,7 +40,7 @@
   if(anim&&erster){
     startV=1.55;
     setTimeout(bereit,1450);
-    setTimeout(function(){ d.classList.add('frei'); },2250);
+    setTimeout(function(){ d.classList.add('frei'); if(W.veFx&&W.veFx.aus) W.veFx.aus($('.auftakt-chrom')); },2250);
     var az=$('[data-auftakt-zahl]'), a0=performance.now();
     (function dreh(){ var t=Math.min(1,(performance.now()-a0)/1050), e=1-Math.pow(1-t,3); az.textContent=(Math.round(e*80)*100).toLocaleString('de-DE'); if(t<1) requestAnimationFrame(dreh); })();
   } else { d.classList.add('frei'); requestAnimationFrame(function(){ requestAnimationFrame(bereit); }); }
@@ -133,7 +133,7 @@
       pn.style.transform='rotate('+(-120+v*30)+'deg)';
       pz.textContent=n+' von 5 ohne klare Antwort'; if(n===0) pz.textContent='0 von 5';
       pt.textContent=TEXTE[n]; pr.classList.toggle('begrenzer',n===5);
-      var rauch=$('.pruef-rauch'); if(rauch&&W.veFx){ W.veFx.set(rauch,{u_thickness:.2+n*.11,u_radius:.36+n*.012,u_noiseScale:2.6+n*.5,u_colors:n===5?[P_C('#0A0A0A'),P_C('#FC4F01')]:[P_C('#0A0A0A'),P_C(n>=3?'#8a3510':'#5a2a12')]}); W.veFx.speed(rauch,.45+n*.3); }
+      var rauch=$('.pruef-rauch'); if(rauch&&W.veFx){ W.veFx.set(rauch,{u_thickness:.2+n*.05,u_radius:.36,u_noiseScale:2.6+n*.35,u_colors:n===5?[P_C('#2a0d00'),P_C('#FC4F01')]:[P_C('#0A0A0A'),P_C(n>=3?'#7a2e0e':'#5a2a12')]}); W.veFx.speed(rauch,.45+n*.25); }
       if(anim){ var o={v:parseFloat(pa.getAttribute('data-v')||1)}; gsap.to(o,{v:v,duration:1,ease:'power2.out',onUpdate:function(){ pa.textContent=de(Math.round(o.v*10)*100); }}); pa.setAttribute('data-v',v); }
       else pa.textContent=de(v*1000);
     };
@@ -243,8 +243,8 @@
 
   /* ---------- Tempo: schnelles Scrollen neigt die großen Titel ---------- */
   if(!touch){
-    var neig={v:0}, setz=gsap.quickSetter('.mega,.leitsaetze p','skewY','deg'), clampS=gsap.utils.clamp(-6,6);
-    ScrollTrigger.create({onUpdate:function(s){ var v=clampS(s.getVelocity()/-320); if(Math.abs(v)>Math.abs(neig.v)){ neig.v=v; gsap.to(neig,{v:0,duration:.8,ease:'power3',overwrite:true,onUpdate:function(){ setz(neig.v); }}); } }});
+    var neig={v:0}, neigSetz=gsap.quickSetter('.mega,.leitsaetze p','skewY','deg'), clampS=gsap.utils.clamp(-6,6);
+    ScrollTrigger.create({onUpdate:function(s){ var v=clampS(s.getVelocity()/-320); if(Math.abs(v)>Math.abs(neig.v)){ neig.v=v; gsap.to(neig,{v:0,duration:.8,ease:'power3',overwrite:true,onUpdate:function(){ neigSetz(neig.v); }}); } }});
   }
 
   /* ---------- Zeiger und Plaketten (Desktop) ---------- */
@@ -258,6 +258,20 @@
       k.addEventListener('pointerleave',function(){ svg.style.transform=''; });
     });
   }
+  /* Start: Volkan und Rahmen folgen dem Zeiger (Tiefe) */
+  if(fein){
+    var hv=$('.held-volkan'), hr=$('.held-rahmen'), ziel={x:0,y:0}, ist={x:0,y:0}, hraf=0;
+    var hlauf=function(){ ist.x+=(ziel.x-ist.x)*.06; ist.y+=(ziel.y-ist.y)*.06; hv.style.translate=(ist.x*-26).toFixed(2)+'px 0'; hr.style.translate=(ist.x*18).toFixed(2)+'px '+(ist.y*12).toFixed(2)+'px'; hraf=(Math.abs(ziel.x-ist.x)+Math.abs(ziel.y-ist.y)>.001)?requestAnimationFrame(hlauf):0; };
+    held.addEventListener('pointermove',function(e){ ziel.x=e.clientX/W.innerWidth-.5; ziel.y=e.clientY/W.innerHeight-.5; if(!hraf) hraf=requestAnimationFrame(hlauf); });
+  }
+  /* Menü: Wörter drehen kurz durch wie ein Zählwerk */
+  var ZEICHEN='ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789';
+  $$('.menue-liste a span').forEach(function(sp){ var echt=sp.textContent, lauf=0;
+    sp.parentNode.addEventListener('pointerenter',function(){ if(!fein) return; cancelAnimationFrame(lauf); var t0=performance.now();
+      (function dreh(){ var p=Math.min(1,(performance.now()-t0)/420), n=Math.floor(p*echt.length);
+        sp.textContent=echt.split('').map(function(c,i){ return i<n||c===' '?c:ZEICHEN[(Math.random()*ZEICHEN.length)|0]; }).join('');
+        if(p<1) lauf=requestAnimationFrame(dreh); else sp.textContent=echt; })(); });
+  });
   /* Plaketten drehen sich beim Scrollen leicht */
   gsap.utils.toArray('.plakette-svg').forEach(function(svg,i){ gsap.fromTo(svg.parentNode,{rotation:-8+i*3},{rotation:8-i*3,ease:'none',scrollTrigger:{trigger:'.plaketten',start:'top bottom',end:'bottom top',scrub:true}}); });
 
