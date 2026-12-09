@@ -1,0 +1,8 @@
+.vi{background:#000;color:#f2ede4;padding:56px 0 80px}
+.vi h1{font:900 clamp(40px,7vw,96px)/.9 "Big Shoulders",sans-serif;text-transform:uppercase;margin:36px 0 44px;max-width:12em}
+.ix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.ix a{display:block;text-decoration:none}
+.ix img{width:100%;border-radius:14px;margin-bottom:16px}
+.ix b{display:block;font-size:22px;font-weight:600}
+.ix span{display:block;opacity:.7;font-size:16px}
+@media (max-width:800px){.ix{grid-template-columns:1fr}}
