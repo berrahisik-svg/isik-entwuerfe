@@ -6,7 +6,7 @@ from content import CASES, LEISTUNGEN, ZAHLEN, NAMEN, WEBSITES_REIHENFOLGE
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = '/isik-v2'
-V = 'v1'
+V = 'v2'
 KONTAKT = 'https://www.isikdesigns.de/kontakt'
 TEL, TEL_SHOW, MAIL = '+491715316598', '0171 5316598', 'info@isikdesigns.de'
 esc = html.escape
@@ -19,6 +19,7 @@ IC = {
 }
 
 _dims = {}
+POS = {}
 def dims(folder, name):
     k = (folder, name)
     if k not in _dims:
@@ -28,7 +29,11 @@ def dims(folder, name):
 
 def img(folder, name, alt, cls='', sizes='100vw', lazy=True, pos=None):
     w, h = dims(folder, name)
-    st = f' style="object-position:{pos}"' if pos else ''
+    if pos:
+        k = 'op' + pos.replace('%', '').replace(' ', '-')
+        POS[k] = pos
+        cls = (cls + ' ' + k).strip()
+    st = ''
     return (f'<img class="{cls}" src="{BASE}/assets/img/{folder}/{name}-1600.webp" '
             f'srcset="{BASE}/assets/img/{folder}/{name}-800.webp 800w, {BASE}/assets/img/{folder}/{name}-1600.webp 1600w" '
             f'sizes="{sizes}" width="{w}" height="{h}" alt="{esc(alt)}"{" loading=\"lazy\" decoding=\"async\"" if lazy else ""}{st}>')
@@ -52,7 +57,7 @@ def head(title, desc, css, body_cls):
     return f'''<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="noindex,nofollow">
 <link rel="preload" href="{BASE}/assets/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}/assets/css/base.css?v={V}">{''.join(f'<link rel="stylesheet" href="{BASE}/assets/css/{c}.css?v={V}">' for c in css)}
+<link rel="stylesheet" href="{BASE}/assets/css/base.css?v={V}"><link rel="stylesheet" href="{BASE}/assets/css/pos.css?v={V}">{''.join(f'<link rel="stylesheet" href="{BASE}/assets/css/{c}.css?v={V}">' for c in css)}
 <script src="{BASE}/assets/js/head.js?v={V}"></script></head><body class="{body_cls}">'''
 
 def nav(home):
@@ -196,4 +201,5 @@ if __name__ == '__main__':
     for i, c in enumerate(CASES):
         wr(f'arbeiten/{c["slug"]}/index.html', page_case(i, c))
     wr('index.html', page_index())
+    wr('assets/css/pos.css', ''.join(f'.{k}{{object-position:{v}}}' for k, v in sorted(POS.items())))
     print('ok', len(CASES), 'Fallseiten')
