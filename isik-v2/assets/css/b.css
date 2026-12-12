@@ -1,0 +1,23 @@
+/* B: Monologue. Ruhige Liste aller Referenzen, das Titelbild folgt der Maus (WebGL mit Verzerrung je nach Tempo) */
+.bhero{padding:200px 0 clamp(80px,10vw,160px)}
+.bhero__h{font-family:var(--txt);font-weight:500;font-size:clamp(44px,6.4vw,118px);line-height:.98;letter-spacing:-.035em;max-width:14ch}
+.bhero__p{margin-top:40px;max-width:46ch;color:var(--mut);font-size:clamp(18px,1.5vw,22px);line-height:1.45}
+
+.list{position:relative;padding-bottom:40px}
+.list__head{display:grid;grid-template-columns:1fr 220px 140px;gap:20px;color:var(--mut);font-size:.9em;padding-bottom:20px}
+.list__l li a{display:grid;grid-template-columns:1fr 220px 140px;gap:20px;align-items:center;padding:6px 0}
+.row__n{font-family:var(--txt);font-weight:500;font-size:clamp(38px,5.4vw,96px);line-height:1.02;letter-spacing:-.035em;color:var(--ink);transition:color .45s var(--ease),transform .6s var(--ease)}
+.list__l:hover .row__n{color:#3a3934}
+.list__l li a:hover .row__n{color:var(--ink);transform:translateX(14px)}
+.row__k,.row__j{color:var(--mut)}
+.row__img{display:none}
+.cursor{position:fixed;left:0;top:0;z-index:40;width:420px;height:300px;pointer-events:none;opacity:0;transition:opacity .35s}
+.cursor canvas,.cursor img{width:100%;height:100%;object-fit:cover}
+.cursor.is-on{opacity:1}
+@media (max-width:900px),(hover:none){
+ .list__head{display:none}
+ .list__l li a{grid-template-columns:96px 1fr;grid-template-areas:"img n" "img k";column-gap:16px;row-gap:2px;padding:12px 0}
+ .row__img{display:block;grid-area:img;aspect-ratio:1;overflow:hidden;border-radius:6px}
+ .row__img img{width:100%;height:100%;object-fit:cover}
+ .row__n{grid-area:n;font-size:32px}.row__k{grid-area:k;font-size:.9em}.row__j{display:none}
+ .cursor{display:none}}

@@ -1,0 +1,1 @@
+(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('isik-seen'))d.classList.add('seen');if(sessionStorage.getItem('isik-veil'))d.classList.add('veiled')}catch(e){}setTimeout(function(){d.classList.add('failsafe')},4000)})();
