@@ -85,6 +85,9 @@ html.js .rv.is-in{opacity:1;transform:none;transition:opacity 1s var(--ease),tra
 .cur.is-big span{opacity:1}
 @media (hover:none){.cur{display:none}}
 .veil{position:fixed;inset:0;z-index:95;background:var(--ink);transform:translateY(100%);pointer-events:none}
+.veil--in{transform:translateY(0);transition:transform .6s cubic-bezier(.76,0,.24,1)}
+.veil--cover{transform:translateY(0)}
+.veil--out{transform:translateY(-100%);transition:transform .8s cubic-bezier(.76,0,.24,1)}
 .load{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:flex-end;justify-content:space-between;padding:var(--gap)}
 .load__n{font-family:var(--disp);font-weight:800;font-size:clamp(96px,20vw,360px);line-height:.8}
 .load .logo{width:120px;fill:var(--ink)}

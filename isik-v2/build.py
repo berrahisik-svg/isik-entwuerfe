@@ -6,7 +6,7 @@ from content import CASES, LEISTUNGEN, ZAHLEN, NAMEN, WEBSITES_REIHENFOLGE
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = '/isik-v2'
-V = 'v2'
+V = 'v3'
 KONTAKT = 'https://www.isikdesigns.de/kontakt'
 TEL, TEL_SHOW, MAIL = '+491715316598', '0171 5316598', 'info@isikdesigns.de'
 esc = html.escape
