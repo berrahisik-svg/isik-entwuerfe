@@ -6,7 +6,7 @@ from content import CASES, LEISTUNGEN, ZAHLEN, NAMEN, WEBSITES_REIHENFOLGE
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = '/isik-v2'
-V = 'v3'
+V = 'v5'
 KONTAKT = 'https://www.isikdesigns.de/kontakt'
 TEL, TEL_SHOW, MAIL = '+491715316598', '0171 5316598', 'info@isikdesigns.de'
 esc = html.escape
@@ -148,6 +148,35 @@ def page_c():
 {leistungen()}</main>{foot(home)}'''
     return head('Isik Designs: Studio für Design und Werbung', 'Cover, Kampagnen, Marken und Websites für Künstler, Sportler und Unternehmen. Isik Designs aus Rastatt.', ['c'], 'is-c') + body
 
+# ---------- M: Mix aus A, B und C ----------
+def page_m():
+    home = f'{BASE}/m/'
+    top = [c for c in CASES if c['top']]
+    f, n, pos = top[0]['titel']
+    scenes = ''
+    for i, c in enumerate(top[1:]):
+        sf, sn, spos = c['titel']
+        scenes += f'''<section class="scene"><a class="scene__a" href="{BASE}/arbeiten/{c["slug"]}/" aria-label="{esc(c["name"])} ansehen">
+<div class="scene__img">{img(sf, sn, c["name"], "tb", pos=spos)}</div>
+<div class="scene__meta"><span>{esc(c["kat"])}</span><span>{esc(c["jahr"])}</span></div>
+<h2 class="scene__h">{esc(c["name"])}</h2><span class="scene__more">Projekt ansehen {IC["pfeil"]}</span></a></section>'''
+    rows = ''
+    for c in CASES:
+        rf, rn, rpos = c['titel']
+        rows += f'''<li class="row"><a href="{BASE}/arbeiten/{c["slug"]}/"><span class="row__n">{esc(c["name"])}</span>
+<span class="row__k">{esc(c["kat"])}</span><span class="row__j">{esc(c["jahr"])}</span>
+<span class="row__img">{img(rf, rn, "", "tb", sizes="(min-width:900px) 420px, 30vw", pos=rpos)}</span></a></li>'''
+    body = f'''{nav(home)}<main>
+<section class="chero"><a class="chero__a" href="{BASE}/arbeiten/{top[0]["slug"]}/" aria-label="{esc(top[0]["name"])} ansehen"><div class="chero__img">{img(f, n, top[0]["name"], "tb", lazy=False, pos=pos)}</div></a>
+<div class="chero__txt wrap"><p class="chero__k">Art Direction, Kampagnen, Marken, Websites</p><h1 class="chero__h">{words("Isik Designs")}</h1>
+<div class="ahero__row"><p class="chero__p rv">{esc(hero_txt())}</p><a class="ahero__down" href="#arbeiten">Arbeiten {IC["pfeil"]}</a></div></div></section>
+<section class="bhero mstate"><div class="wrap"><h2 class="bhero__h">{words("Design für Künstler, Sportler und Unternehmen.")}</h2></div></section>
+<div id="arbeiten" class="scenes">{scenes}</div>
+<section class="list mlist"><div class="wrap"><h2 class="sec__h">{words("Alle Arbeiten")}</h2><div class="list__head"><span>Projekt</span><span>Bereich</span><span>Jahr</span></div><ul class="list__l">{rows}</ul></div>
+<div class="cursor" aria-hidden="true"></div></section>
+{leistungen()}</main>{foot(home)}'''
+    return head('Isik Designs: Design und Werbung aus Rastatt', 'Cover, Kampagnen, Marken und Websites für Künstler, Sportler und Unternehmen. Isik Designs aus Rastatt.', ['a', 'b', 'c', 'm'], 'is-m') + body
+
 # ---------- gemeinsame Seiten ----------
 def page_case(i, c):
     home = f'{BASE}/'
@@ -187,7 +216,7 @@ def page_all():
 def page_index():
     card = lambda k, t, d: f'<li><a href="{BASE}/{k}/"><img src="{BASE}/assets/vorschau-{k}.jpg" alt="" width="1440" height="900"><b>{t}</b><span>{d}</span></a></li>'
     return head('Isik Designs: drei Entwürfe', 'Drei Entwürfe für die neue Website von Isik Designs.', [], 'is-pick') + f'''<main class="pick"><div class="wrap">
-<h1 class="pick__h">Neue Website: drei Richtungen</h1><ul class="pick__l">{card("a", "A wie Plutarch", "Jede Top-Referenz als Vollbild, Scrollen führt von Projekt zu Projekt.")}{card("b", "B wie Monologue", "Ruhige Liste aller Referenzen, das Titelbild folgt der Maus.")}{card("c", "C wie Baseform", "Großes Foto oben, darunter die Arbeiten im Raster.")}</ul>
+<h1 class="pick__h">Neue Website: Entwürfe</h1><ul class="pick__l">{card("m", "Mix aus A, B und C", "Großes Foto wie C, Vollbild-Szenen wie A, Liste mit Bild an der Maus wie B.")}{card("a", "A wie Plutarch", "Jede Top-Referenz als Vollbild, Scrollen führt von Projekt zu Projekt.")}{card("b", "B wie Monologue", "Ruhige Liste aller Referenzen, das Titelbild folgt der Maus.")}{card("c", "C wie Baseform", "Großes Foto oben, darunter die Arbeiten im Raster.")}</ul>
 <p class="pick__p"><a href="{BASE}/arbeiten/">Alle Arbeiten und Fallseiten</a></p></div></main></body></html>'''
 
 def wr(path, s):
@@ -196,7 +225,7 @@ def wr(path, s):
     open(p, 'w').write(s)
 
 if __name__ == '__main__':
-    wr('a/index.html', page_a()); wr('b/index.html', page_b()); wr('c/index.html', page_c())
+    wr('a/index.html', page_a()); wr('m/index.html', page_m()); wr('b/index.html', page_b()); wr('c/index.html', page_c())
     wr('arbeiten/index.html', page_all())
     for i, c in enumerate(CASES):
         wr(f'arbeiten/{c["slug"]}/index.html', page_case(i, c))

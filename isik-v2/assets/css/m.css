@@ -1,0 +1,10 @@
+/* Mix: Hero von C, Szenen von A, Liste von B. Eine Schrift fuer alles (Big Shoulders + Instrument Sans) */
+.is-m .chero__h{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.8;font-size:clamp(96px,19vw,360px)}
+.is-m .chero__a{position:absolute;inset:0;display:block}
+.is-m .chero__txt{pointer-events:none}.is-m .chero__txt a{pointer-events:auto}
+.is-m .chero .ahero__row{margin-top:28px}
+.is-m .chero__p{margin-top:0}
+.mstate{padding:clamp(120px,14vw,220px) 0 clamp(80px,10vw,160px)}
+.mstate .bhero__h{max-width:16ch}
+.mlist{padding-top:clamp(100px,12vw,180px)}
+.mlist .sec__h{margin-bottom:clamp(32px,4vw,56px)}

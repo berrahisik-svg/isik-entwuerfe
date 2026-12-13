@@ -72,7 +72,7 @@ if(skewEls.length){var setS=G.quickTo(skewEls,'skewY',{duration:.5,ease:'power3'
 var scenes=G.utils.toArray('.scene');
 scenes.forEach(function(s,i){
   var im=s.querySelector('.scene__img'),h=s.querySelector('.scene__h');
-  if(h&&!h.dataset.split){h.dataset.split=1;h.innerHTML=h.textContent.split('').map(function(ch){return ch===' '?' ':'<span class="c">'+ch+'</span>'}).join('')}
+  if(h&&!h.dataset.split){h.dataset.split=1;h.innerHTML=h.textContent.split(' ').map(function(w){return '<span class="wd">'+w.split('').map(function(ch){return '<span class="c">'+ch+'</span>'}).join('')+'</span>'}).join(' ')}
   G.fromTo(im,{scale:1.3,yPercent:-8},{scale:1,yPercent:0,ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'top top',scrub:true}});
   G.fromTo(s,{clipPath:'inset(18% 6% 0% 6%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'top 15%',scrub:true}});
   G.from(s.querySelectorAll('.c'),{yPercent:110,rotate:6,opacity:0,stagger:.025,duration:1,ease:'expo.out',scrollTrigger:{trigger:s,start:'top 45%'}});
