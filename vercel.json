@@ -47,5 +47,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/familum-karriere/api",
+      "destination": "https://hook.eu1.make.com/hgpvw7ohhb4bf8hmvydsm6qtfu0sr2ko"
+    },
+    {
+      "source": "/familum-karriere/api/",
+      "destination": "https://hook.eu1.make.com/hgpvw7ohhb4bf8hmvydsm6qtfu0sr2ko"
+    }
   ]
 }
