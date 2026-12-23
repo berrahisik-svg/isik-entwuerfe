@@ -1,0 +1,71 @@
+/* MODUS ELITE Fassung 4: ruhiger Stil. Schwarz, Weiß, ein Rot. Instrument Sans statt Versal-Plakatschrift. */
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(../fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:500;font-display:swap;src:url(../fonts/instrument-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(../fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:700;font-display:swap;src:url(../fonts/instrument-sans-latin-700-normal.woff2) format("woff2")}
+:root{--akzent:#e5372b;--gold:#e5372b;--tinte:#f4f4f1;--papier:#f4f4f1;--kohle:#0a0a0b;--display:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--text:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--raum:clamp(72px,10vw,150px)}
+body{font:400 1.0625rem/1.6 var(--text)}
+h1,h2,h3,.sagen-satz,.k-vor,.runde-wort,.zahlen dt,.preis-zahl,.folgen li,.fuss .wort,.mark,.kachel b,.fenster-gruss b,.lauf span,.uhr b,.spaeter-zahl b,.preiszeile b,.preiszeile s,.leiste b,.c-nr,.c-ordner b,.c-themen b,.c-ring b,.c-gross-status .c-status,.weg-liste b,.kasse .summe,.fenster-kopf .wort,.c-top .wort,.c-gruss h1,.c-sicht h2,.seite h1,.bestell h2,.erk-tafel h3,.strahl-spur h3{text-transform:none;font-weight:600;letter-spacing:-.03em}
+h2{font-size:clamp(2rem,4.2vw,3.75rem);line-height:1.04}
+h3{font-size:clamp(1.25rem,1.9vw,1.625rem);line-height:1.15}
+.gross{font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.55}
+.hero h1{font-size:clamp(2.1rem,4.6vw,4.25rem);line-height:1.03;max-width:13em}
+@media(max-width:560px){.hero h1{font-size:7vw}}
+.hero-datum,.zahlen dd,.daten dt,.wann,.runde-nr,.uhr span,.uhr-titel,.bestell dt,.c-status,.c-gruss p,.regler-text{text-transform:none;letter-spacing:0;font-weight:500;font-size:.9375rem}
+.btn{background:var(--akzent);color:#fff;text-transform:none;letter-spacing:0;font-weight:600;font-size:1rem;min-height:52px;padding:0 26px;border-radius:8px}
+.btn:hover{background:#c92d22}
+.btn-dunkel{background:#0a0a0b;color:#fff}.btn-dunkel:hover{background:#26272a}
+.btn-k{min-height:42px;padding:0 18px;font-size:.9375rem}
+.btn-still,.btn-still:hover{background:none;color:inherit}
+.blick.dunkel .btn-dunkel{background:var(--tinte);color:#000}
+.preis-feld .btn,.schluss-feld .btn,.leiste .btn{background:var(--akzent);color:#fff}
+.auf-gold,.auf-papier{background:var(--papier);color:var(--kohle)}
+.strahl-spur .auf-gold{background:var(--akzent);color:#fff}
+.logo{height:1em;width:auto;fill:currentColor;flex:none}
+.logo-a{fill:var(--akzent)}
+.mark,.wort{display:inline-flex;align-items:center;gap:.55em}
+.mark span,.wort span{color:inherit}
+.wm{font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.wm span{font-weight:400}
+.mark{font-size:1rem}
+.fenster-kopf .wort,.c-top .wort{font-size:.9375rem}
+.fuss .wort{font-size:clamp(1.5rem,3.6vw,2.75rem);line-height:1}
+.sagen-satz{font-size:clamp(2.2rem,5.6vw,5rem);line-height:1.03}
+.k-vor{font-size:clamp(1.05rem,1.4vw,1.25rem);font-weight:500;letter-spacing:0;line-height:1.4}
+.zahlen dt{font-size:clamp(2.6rem,5vw,4.5rem);line-height:1}
+.wucht .zahlen dt{color:var(--tinte)}
+.runde-wort{font-size:clamp(3.4rem,10.5vw,10.5rem);line-height:.95;top:clamp(96px,17svh,180px)}
+.runde:nth-child(even) .runde-wort{color:var(--tinte)}
+.runde-text h3{font-size:clamp(1.4rem,2.2vw,2rem)}
+.maske-blende h2{font-size:clamp(3rem,10.6vw,11.5rem);line-height:.95;font-weight:700;letter-spacing:-.045em}
+.folgen li{font-size:clamp(1.3rem,2.3vw,2rem);line-height:1.2;font-weight:500;letter-spacing:-.02em}
+.folgen li:nth-child(even){color:rgba(244,244,241,.6)}
+.fenster{border-radius:14px}.kachel,.strahl-spur>li,.fragen details{border-radius:10px}
+.kachel b{font-size:clamp(1rem,1.45vw,1.2rem);line-height:1.15}
+.kachel.hell,.kachel[aria-selected="true"],.blick.dunkel .kachel[aria-selected="true"]{background:var(--tinte);color:#000}
+.fenster-gruss b{font-size:clamp(1.4rem,2.4vw,2rem);line-height:1.1}
+.erk-tafel h3{font-size:clamp(1.75rem,3.2vw,2.75rem)}
+.strahl-spur h3{font-size:clamp(1.75rem,3vw,2.6rem)}
+.strahl-spur ul li,.preis-punkte li{font-weight:500;font-size:1.0625rem}
+.lauf span{font-size:clamp(1.5rem,3vw,2.4rem);font-weight:500}
+.preis-zahl,.preis-feld .preis-zahl{font-size:clamp(5rem,12vw,11rem);line-height:.9}
+.preis-zahl small{font-size:.3em;font-weight:500;letter-spacing:-.01em}
+.uhr b,.preis-spaeter .uhr b{font-size:clamp(2rem,3.4vw,3rem);line-height:1}
+.spaeter-zahl b{font-size:clamp(2.4rem,4.6vw,4rem);text-decoration-thickness:2px}
+.preiszeile b{font-size:clamp(1.9rem,2.8vw,2.5rem);line-height:1}.preiszeile s{font-size:1.125rem;font-weight:400}
+.leiste{background:var(--tinte)}.leiste b{font-size:1.375rem}
+.seite h1{font-size:clamp(2.4rem,5.5vw,4.25rem);line-height:1.03}
+.bestell h2{font-size:clamp(1.75rem,3.6vw,2.4rem)}
+.c-gruss h1,.c-sicht h2{font-size:clamp(2.2rem,5vw,4rem);line-height:1.03}
+.c-nr{font-size:clamp(1.1rem,1.6vw,1.35rem)}.c-ordner b{font-size:clamp(1.25rem,2vw,1.6rem);line-height:1.1}
+.c-ordner:not(.zu){background:var(--tinte);color:#000}.c-ordner:not(.zu) .c-status{color:#000}
+.c-themen b{font-size:1.25rem}.c-ring b{font-size:clamp(2rem,3.6vw,2.75rem)}
+.c-gross-status .c-status{font-size:clamp(1.6rem,3.2vw,2.4rem);line-height:1.1}
+.weg-liste b{font-size:1.25rem;color:var(--tinte)}.kasse .summe{font-size:clamp(2.8rem,7vw,4rem);line-height:1}
+.fragen summary{font-weight:600}
+.hero h1{text-transform:none;font-weight:600;letter-spacing:-.03em}
+.hero-datum,.hero-datum .g,.daten dt,.wann,.runde-nr,.fenster-gruss span,.c-gruss p{color:rgba(244,244,241,.62)}
+.auf-papier .wann{color:rgba(10,10,11,.62)}
+.daten dd{font-weight:500;font-size:1.0625rem}
+.wen-liste li{font-weight:500;font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.3}
+.stufe h3,.schritte h3{font-size:clamp(1.5rem,2.6vw,2.2rem)}
