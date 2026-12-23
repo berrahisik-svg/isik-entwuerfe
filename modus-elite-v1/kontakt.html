@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kontakt | MODUS ELITE</title>
+<meta name="description" content="Fragen zum MODUS ELITE Programm oder zu deinem Zugang? Schreib über das Kontaktformular oder an kontakt@moduselite.de.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kontakt | MODUS ELITE">
+<meta property="og:description" content="Fragen zum MODUS ELITE Programm oder zu deinem Zugang? Schreib über das Kontaktformular oder an kontakt@moduselite.de.">
+<meta property="og:image" content="assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=8">
+<script src="release.js?v=8"></script>
+<script src="js/config.js?v=8"></script>
+<script src="js/boot.js?v=8"></script>
+</head>
+<body class="">
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="top immer zu">
+  <a class="mark" href="index.html" aria-label="MODUS ELITE, zur Startseite">MODUS <span>ELITE</span></a>
+  <nav class="top-nav" aria-label="Hauptnavigation"><a href="index.html#modus">Inhalt</a><a href="index.html#einblick">Einblick</a><a href="index.html#ablauf">Ablauf</a><a href="index.html#faq">FAQ</a></nav>
+  <a class="top-login" href="login.html">Login</a>
+  <a class="btn btn-k buy" href="index.html#preis"><span data-vor>Vorbestellen</span><span data-nach>Kaufen</span></a>
+</header>
+<main id="inhalt" class="seite">
+<div class="wrap">
+<div class="recht"><h1>Kontakt</h1>
+  <p>Du hast eine Frage zum Programm oder zu deinem Zugang? Schreib mir hier. Ich melde mich so schnell wie möglich per Mail bei dir.</p>
+  <form class="formular" data-form="kontakt">
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>E-Mail<input name="email" type="email" autocomplete="email" required></label>
+    <label>Nachricht<textarea name="nachricht" required></textarea></label>
+    <p><small>Wir verwenden deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</small></p>
+    <label class="falle" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit">Nachricht senden</button>
+    <p class="meldung" role="status"></p>
+  </form></div>
+</div>
+</main>
+<footer class="fuss">
+  <div class="wrap fuss-raster">
+    <p class="wort" aria-hidden="true">MODUS <span>ELITE</span></p>
+    <nav aria-label="Rechtliches"><a href="login.html">Login</a><a href="kontakt.html">Kontakt</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB und Widerruf</a><a href="widerruf.html">Vertrag widerrufen</a></nav>
+    <small>© 2026 MODUSGHOST LLC</small>
+  </div>
+</footer>
+<dialog class="bestell" id="bestell" aria-labelledby="bestell-t">
+  <div class="bestell-innen">
+    <h2 id="bestell-t">Deine Bestellung</h2>
+    <dl>
+      <div><dt>Produkt</dt><dd>MODUS ELITE, digitales Trainingsprogramm im Online-Mitgliederbereich (Elite Performance Center)</dd></div>
+      <div><dt>Preis</dt><dd><span data-vor>79,99&nbsp;€</span><span data-nach>99,99&nbsp;€</span> Einmalzahlung, Endpreis, kein Abo</dd></div>
+      <div><dt>Bereitstellung</dt><dd data-vor>Zugangsdaten direkt nach der Zahlung. Kapitel 1 bis 3 des Theorieteils sofort, alle weiteren Inhalte am 3. Januar 2027.</dd><dd data-nach>Zugangsdaten direkt nach der Zahlung.</dd></div>
+      <div><dt>Laufzeit</dt><dd>Zugang, solange das Programm angeboten wird (siehe AGB)</dd></div>
+      <div><dt>Technik</dt><dd>Aktueller Browser und Internetverbindung</dd></div>
+    </dl>
+    <label class="haken"><input type="checkbox" id="mverz"><span>Ich verlange ausdrücklich, dass MODUSGHOST LLC vor Ablauf der Widerrufsfrist mit der Bereitstellung der digitalen Inhalte beginnt. Mir ist bekannt, dass ich mit Beginn der Bereitstellung mein Widerrufsrecht verliere.</span></label>
+    <p class="klein">Es gelten unsere <a href="agb.html">AGB</a> mit <a href="agb.html#widerruf">Widerrufsbelehrung</a> und unsere <a href="datenschutz.html">Datenschutzerklärung</a>. Im nächsten Schritt gibst du bei unserem Zahlungsdienstleister Stripe deine Daten ein und schließt die Bestellung mit dem Bezahl-Button verbindlich ab.</p>
+    <p class="fehler" id="mfehler" role="alert"></p>
+    <div class="bestell-fuss"><a class="btn btn-dunkel" id="mweiter" href="kasse.html" role="button" aria-disabled="true">Weiter zur Zahlung</a><button class="btn btn-still" id="mzu" type="button">Abbrechen</button></div>
+  </div>
+</dialog>
+<script src="js/lenis.min.js?v=8" defer></script>
+<script src="js/app.js?v=8" defer></script>
+</body>
+</html>

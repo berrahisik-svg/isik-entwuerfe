@@ -81,7 +81,7 @@
   // Modus-Schalter
   $$('[data-modus]').forEach(b => {
     const tabs = $$('[role=tab]', b), tafeln = $$('[role=tabpanel]', b);
-    const zeig = (i, fokus) => {
+    const zeig = (i, fokus, klick) => {
       tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
       tafeln.forEach((p, k) => {
         p.hidden = k !== i; p.classList.toggle('an', k === i);
@@ -90,9 +90,10 @@
       });
       b.style.setProperty('--stufe', i);
       if (fokus) tabs[i].focus();
+      if (klick && b.hasAttribute('data-folgen') && innerWidth < 960) tafeln[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => zeig(i));
+      t.addEventListener('click', () => zeig(i, false, true));
       t.addEventListener('keydown', e => {
         const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
         if (d) { e.preventDefault(); zeig((i + d + tabs.length) % tabs.length, true); }
@@ -130,7 +131,7 @@
     let ausHero = false, imPreis = false;
     const neu = () => leiste.classList.toggle('da', ausHero && !imPreis);
     new IntersectionObserver(e => { ausHero = !e[0].isIntersecting; neu(); }).observe(hero);
-    if (preis) new IntersectionObserver(e => { imPreis = e[0].isIntersecting; neu(); }, { threshold: 0.25 }).observe(preis);
+    if (preis) new IntersectionObserver(e => { imPreis = e[0].isIntersecting; neu(); }, { threshold: 0.08 }).observe(preis);
   }
 
   // Bestellschritt: Zusammenfassung und gesondertes Kästchen zum Widerrufsrecht (§ 356 Abs. 5 BGB).
